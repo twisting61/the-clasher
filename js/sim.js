@@ -6,10 +6,11 @@ const say=(text,kind)=>G.ev.push({k:'say',text,kind});
 const foeHealth=n=>Math.pow(1.18,n-1)*(1+Math.max(0,n-10)*.1);
 function startLevel(S,n){
  const d=LEVELS[n-1],h=HEROES[S.hero],g=S.gear;
- G={S,n,d,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],obst:[],zones:[],bolts:[],
+ const md=MODES[S.mode];
+ G={S,n,d,md,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],obst:[],zones:[],bolts:[],
   kills:0,slain:0,cash:0,gems:0,cores:0,lost:0,boons:{},order:'follow',holdX:0,holdZ:0,
   spawnT:1.5,prog:0,phase:0,bosses:[],later:[],fallen:[],prizes:[],
-  fh:foeHealth(n),fd:1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
+  fh:foeHealth(n)*md.health,fd:md.damage*1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
   inp:{x:0,z:0,aim:null}};
  for(const u in S.ups)for(const k in LEVELUPS[u].gives)G.boons[k]=(G.boons[k]||0)+LEVELUPS[u].gives[k]*S.ups[u];
  const hpMax=h.hp*Math.pow(GEAR.armor.step,g.armor)*Math.pow(1.25,boon('hp'));
@@ -182,6 +183,7 @@ function stepHero(h,dt){
  h.ph+=dt*h.mv*13;h.y+=(((v&&v.d.fly)||(h.astral>0?2.5:0))-h.y)*Math.min(1,5*dt);
  bound(h,v?v.d.r:h.r);
  if(boon('regen'))h.hp=Math.min(h.max,h.hp+h.max*.012*boon('regen')*dt);
+ if(G.md.heal)h.hp=Math.min(h.max,h.hp+h.max*G.md.heal*dt);
  const m=heroMul();
  if(!v)h.vehCharge=Math.min(1,h.vehCharge+dt/48);
  else{v.fuel-=dt;v.cd-=dt;if(v.fuel<=0){leaveVehicle();return}}
@@ -321,6 +323,7 @@ function pickKind(mix){let s=0;for(const k in mix)s+=mix[k];let r=rnd(s);for(con
 function director(dt){
  const n=G.n,d=G.d,bossy=G.bosses.some(b=>!b.dead);let cap=Math.min(110,30+n*4.6),rate=2+n*.2;
  if(bossy){cap=14+n*1.3;rate*=.5}if(d.type==='beasts'){cap*=.5;rate*=.5}
+ cap*=G.md.crowd;rate*=G.md.crowd;
  rate*=1+.45*Math.sin(G.t*.35)+Math.min(.5,G.t/200);
  if(d.type==='beasts'&&G.phase===0&&G.prog+G.foes.length>d.goal+8)return;
  G.spawnT-=dt*rate;if(G.spawnT>0||G.foes.length>=cap)return;
@@ -334,17 +337,17 @@ function objective(dt){
  if(d.type==='kill'&&G.prog>=d.goal)win();
  if(d.type==='survive'||d.type==='defend'){G.prog=G.t;if(G.t>=d.goal)win()}
  if(d.type==='portals'&&G.prog>=d.goal)win();
- if(d.type==='rescue'){for(const o of G.objs)if(!o.dead){if(hyp(o.x-G.hero.x,o.z-G.hero.z)<5&&!(G.hero.veh&&G.hero.veh.d.fly)){o.p+=dt/7.5;o.on=1;if(o.p>=1){o.dead=true;G.prog++;ev('free',o.x,o.z);say(G.prog>=d.goal?'Everyone is free':`Soldiers freed, ${d.goal-G.prog} cages left`,'good');for(const k of['rifle','guard',G.n>10?'rocket':'rifle']){const a=addAlly(k,G.allies.length,o.x+rnd(-1,1),o.z+rnd(-1,1));a.guest=1}}}else{o.on=0;o.p=Math.max(0,o.p-dt/8)}}if(G.prog>=d.goal)win()}
+ if(d.type==='rescue'){for(const o of G.objs)if(!o.dead){if(hyp(o.x-G.hero.x,o.z-G.hero.z)<5&&!(G.hero.veh&&G.hero.veh.d.fly)){o.p+=dt/G.md.cage;o.on=1;if(o.p>=1){o.dead=true;G.prog++;ev('free',o.x,o.z);say(G.prog>=d.goal?'Everyone is free':`Soldiers freed, ${d.goal-G.prog} cages left`,'good');for(const k of['rifle','guard',G.n>10?'rocket':'rifle']){const a=addAlly(k,G.allies.length,o.x+rnd(-1,1),o.z+rnd(-1,1));a.guest=1}}}else{o.on=0;o.p=Math.max(0,o.p-dt/16)}}if(G.prog>=d.goal)win()}
  if(d.type==='beasts'){if(G.phase===0&&G.prog>=d.goal){G.phase=1;G.later.push({t:1.5,f:spawnAlpha})}if(G.bosses.length&&G.bosses.every(b=>b.dead))win()}
  if(d.type==='boss'&&G.bosses.length&&G.bosses.every(b=>b.dead))win()}
 
 /* ----- after the battle: pay the player ----- */
 function settle(){
  const S=G.S,n=G.n,won=G.state==='won',r={won,n,why:G.why,cash:0,gems:0,cores:G.cores,kills:G.kills,slain:G.slain,lost:G.lost,time:G.t,stars:0,prizes:G.prizes,beast:null,astral:false};
- let cash=Math.round(G.cash);
+ let cash=Math.round(G.cash*G.md.pay);
  if(won){const h=G.hero,total=armyCount(S)||1;r.checks=[['Level cleared',true],['Finish with half your health',h.hp/h.max>=.5],['Lose no more than a third of your army',G.lost<=total/3]];
   r.stars=r.checks.filter(c=>c[1]).length;const old=S.stars[n]||0;const first=n>S.cleared;
-  cash+=Math.round(levelPay(n)*(first?1:.4));r.gems=G.gems+Math.max(0,r.stars-old)*3+(first?2:0);S.stars[n]=Math.max(old,r.stars);
+  cash+=Math.round(levelPay(n)*(first?1:.4)*G.md.pay);r.gems=G.gems+Math.max(0,r.stars-old)*3+(first?2:0);S.stars[n]=Math.max(old,r.stars);
   if(first)S.cleared=n;if(n===20)S.won=true;
   const b=G.d.beast;if(b&&S.beasts[b]===undefined){S.beasts[b]=0;S.beast=b;r.beast=b}
   if(G.d.astral&&!S.astral){S.astral=true;r.astral=true}

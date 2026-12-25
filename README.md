@@ -11,6 +11,10 @@ The game works with no internet connection.
 - **On a computer:** download the whole folder and open `index.html` in a browser. There is nothing to install or build.
 - **From a web link (GitHub Pages):** open the link once while online. The game saves itself on the device and works offline after that. On a phone, use "Add to Home Screen" to get it as an app.
 
+## Easy and Hard
+
+Choose the mode on the Levels screen before any battle. The numbers for each mode are in `MODES` in `js/data.js`.
+
 ## Controls
 
 | Action | Keyboard | Phone |

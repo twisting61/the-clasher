@@ -91,7 +91,7 @@ const LEVELS=[
  {name:'Dragon ridge',biome:'ash',type:'beasts',goal:50,mix:{drake:3,rhino:1.6,wolf:7},alpha:'drake',alphaName:'Skyrender',pack:900,brief:'Beat the sky beasts and take their supernatural power.',beast:'drake',astral:1},
  {name:'The bone colossus',biome:'ash',type:'boss',boss:['ogre'],bossName:'Molgrath the Colossus',tint:'#d9cbb0',size:1.35,mix:{imp:8,brute:1.6,bomber:3},pack:1300,brief:'Bigger, faster and angrier than Gorefang.'},
  {name:'Endless night',biome:'hell',type:'survive',goal:120,dark:1,mix:{imp:8,wing:4,brute:2,bomber:3,shaman:1},pack:1500,brief:'Two minutes in the dark, inside their own land.'},
- {name:'Prison of fire',biome:'hell',type:'rescue',goal:6,mix:{imp:8,brute:2.5,spitter:4,wing:3,shaman:1.4},pack:1900,brief:'Six cages. The best soldiers on earth are inside.'},
+ {name:'Prison of fire',biome:'hell',type:'rescue',goal:6,mix:{imp:9,brute:2,spitter:2.6,wing:3,shaman:.8},pack:1900,brief:'Six cages. The best soldiers on earth are inside.'},
  {name:'Beast king',biome:'forest',type:'beasts',goal:60,mix:{drake:3,rhino:3,wolf:7},alpha:'rhino',alphaName:'Worldhorn',size:1.3,pack:2300,brief:'The last wild herd. A rich hunt for crystal cores.'},
  {name:'Three generals',biome:'hell',type:'boss',boss:['ogre','witch','ogre'],bossName:'The three generals',tint:'#b8328a',mix:{imp:8,wing:3,spitter:3},pack:2700,brief:'They stand together at the king\u2019s door.',hpMul:.6},
  {name:'The Demon King',biome:'hell',type:'boss',boss:['king'],bossName:'Vorrakh, the Demon King',tint:'#e5322d',mix:{imp:8,brute:1.5,wing:3,bomber:2},pack:4000,brief:'Beat him and the earth is free.'}
@@ -116,11 +116,16 @@ const LEVELUPS={
  warlord:{name:'Warlord',icon:'army',text:'Your whole army deals and survives about twice as much. You gain +44% damage.',gives:{army:5,dmg:2,regen:1}},
  storm:{name:'Storm bringer',icon:'nova',text:'4 blades spin around you, fire bursts out every 4 seconds, your hits slow demons and powers recharge over a third faster.',gives:{orbit:4,nova:3,frost:2,cdr:3,dmg:1}}
 };
+/* heal: health you regain each second. cage: seconds to open a cage. health, damage: how tough demons are. crowd: how many come. pay: money earned */
+const MODES={
+ easy:{name:'Easy',text:'Demons are half as strong, come in smaller groups, and your hero slowly heals.',health:.5,damage:.32,crowd:.75,pay:1,heal:.01,cage:4},
+ hard:{name:'Hard',text:'Full-strength demons in big hordes. You earn 40% more money.',health:1,damage:1,crowd:1,pay:1.4,heal:0,cage:6.5}
+};
 const levelUpsDue=s=>Math.floor(s.cleared/LEVEL_UP_EVERY)-Object.values(s.ups).reduce((a,b)=>a+b,0);
 const ORDERS={follow:'Follow',charge:'Charge',hold:'Hold'};
 
 const newSave=()=>({v:1,cash:300,gems:5,cores:0,slain:0,cleared:0,stars:{},hero:'rhea',vehicle:'jeep',beast:null,
- gear:{weapon:0,armor:0,boots:0,core:0},veh:{jeep:0},army:{rifle:3,guard:1},ulv:{},beasts:{},ups:{},astral:false,
+ gear:{weapon:0,armor:0,boots:0,core:0},veh:{jeep:0},army:{rifle:3,guard:1},ulv:{},beasts:{},ups:{},mode:'easy',astral:false,
  armyName:'Earth Guard',color:'#2f8f8a',seen:{},won:false,mute:false,music:true,low:false});
 const armyCap=s=>6+Math.min(19,s.cleared);
 const armyUsed=s=>Object.entries(s.army).reduce((n,[k,c])=>n+UNITS[k].slots*c,0);
