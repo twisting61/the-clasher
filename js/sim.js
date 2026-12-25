@@ -3,14 +3,16 @@ let G=null;
 const ev=(k,x,z,o)=>{G.ev.push({k,x,z,...o})};
 const say=(text,kind)=>G.ev.push({k:'say',text,kind});
 
+const foeHealth=n=>Math.pow(1.18,n-1)*(1+Math.max(0,n-10)*.1);
 function startLevel(S,n){
  const d=LEVELS[n-1],h=HEROES[S.hero],g=S.gear;
  G={S,n,d,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],obst:[],zones:[],bolts:[],
-  kills:0,slain:0,cash:0,gems:0,cores:0,lost:0,xp:0,blv:0,need:12,boons:{},choose:null,order:'follow',holdX:0,holdZ:0,
+  kills:0,slain:0,cash:0,gems:0,cores:0,lost:0,boons:{},order:'follow',holdX:0,holdZ:0,
   spawnT:1.5,prog:0,phase:0,bosses:[],later:[],fallen:[],prizes:[],
-  fh:Math.pow(1.205,n-1)*(1+Math.max(0,n-12)*.09),fd:1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
+  fh:foeHealth(n),fd:1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
   inp:{x:0,z:0,aim:null}};
- const hpMax=h.hp*Math.pow(GEAR.armor.step,g.armor);
+ for(const u in S.ups)for(const k in LEVELUPS[u].gives)G.boons[k]=(G.boons[k]||0)+LEVELUPS[u].gives[k]*S.ups[u];
+ const hpMax=h.hp*Math.pow(GEAR.armor.step,g.armor)*Math.pow(1.25,boon('hp'));
  G.hero={hero:1,x:0,z:4,y:0,r:.9,rot:Math.PI,face:Math.PI,hp:hpMax,max:hpMax,def:h,cd:0,ph:0,dash:0,dashCd:0,inv:0,mv:0,spin:0,astral:0,horn:0,dome:0,slow:0,
   veh:null,vehCharge:.55,halo:hasPrize(S,'halo'),vx:0,vz:0,swing:0};
  G.cds={abil:4,heal:6,horn:8,sword:10,astral:15};
@@ -46,7 +48,7 @@ function spawnFoe(k,x,z,o={}){
  G.foes.push(e);ev('spawn',x,z);return e}
 function spawnBoss(k,i){
  const d=G.d,a=i*2.1,x=Math.sin(a)*22,z=-Math.cos(a)*22;
- const tough=(1.7+Math.max(0,G.n-5)*.2)*(k==='king'?1.02:1);
+ const tough=(1.7+Math.max(0,G.n-5)*.2)*(k==='king'?.86:1);
  const names=['General Rukh','General Selvane','General Dorn'];
  const b=spawnFoe(k,x,z,{hp:(d.hpMul||1)*tough,size:d.size||1,x:{boss:1,name:d.boss.length>1?names[i]:d.bossName,tint:d.boss.length>1?['#d2602a','#a45ad0','#3f9f8f'][i]:d.tint,phase:0,cd:2.5,act:null}});
  G.bosses.push(b);ev('boss',x,z);if(!i)say(d.bossName,'boss');return b}
@@ -72,12 +74,12 @@ function hurtFoe(f,dmg,o={}){
 function killFoe(f){
  f.dead=true;
  if(f.k==='portal'){ev('boom',f.x,f.z,{r:7,big:1});G.prog++;say(G.prog>=G.d.goal?'All gates destroyed':`Gate destroyed, ${G.d.goal-G.prog} to go`);for(let i=0;i<8;i++)drop('cash',f.x,f.z);drop('gem',f.x,f.z);return}
- const m=f.f.mass*G.d.pack;G.kills++;G.slain+=m;G.xp+=f.f.xp;
+ const m=f.f.mass*G.d.pack;G.kills++;G.slain+=m;
  const before=G.S.slain;G.S.slain+=m;
  for(const p of PRIZES)if(before<p.at&&G.S.slain>=p.at){G.prizes.push(p.id);if(p.id==='halo')G.hero.halo=true;if(G.cds[p.id]!==undefined)G.cds[p.id]=0;ev('prize',0,0,{p})}
  ev('die',f.x,f.z,{f});
  if((G.d.type==='kill'||(G.d.type==='beasts'&&f.f.beast&&!f.boss)))G.prog++;
- const lucky=1+.35*boon('loot');
+ const lucky=1.25;
  if(f.boss){for(let i=0;i<22;i++)drop('cash',f.x,f.z);for(let i=0;i<5;i++)drop('gem',f.x,f.z);if(f.f.beast)for(let i=0;i<7;i++)drop('core',f.x,f.z);ev('boom',f.x,f.z,{r:10,big:1})}
  else{
   if(Math.random()<.5*lucky)drop('cash',f.x,f.z);if(f.f.mass>=3)for(let i=0;i<3;i++)drop('cash',f.x,f.z);
@@ -148,12 +150,9 @@ function toggleVehicle(){const h=G.hero;if(h.dead||h.astral>0)return;if(h.veh){l
  const k=G.S.vehicle,d=VEHICLES[k],l=G.S.veh[k]||0,m=Math.pow(1.16,l)*Math.pow(1.15,G.S.gear.armor);h.veh={k,d,hp:d.hp*m,max:d.hp*m,fuel:d.fuel,max2:d.fuel,mul:Math.pow(1.16,l),cd:0,b:0,st:1,rot:h.rot};h.vehCharge=0;h.inv=.8;h.spin=0;ev('vehicle',h.x,h.z);blast(h.x,h.z,6,60*heroMul())}
 function leaveVehicle(){const h=G.hero;h.vehCharge=clamp(h.veh.fuel/h.veh.max2*.5,0,.5);h.veh=null;h.y=0;h.inv=Math.max(h.inv,.8);ev('vehicleOff',h.x,h.z)}
 function cycleOrder(){const o=['follow','charge','hold'];G.order=o[(o.indexOf(G.order)+1)%3];G.holdX=G.hero.x;G.holdZ=G.hero.z;ev('order',G.hero.x,G.hero.z)}
-function rollBoons(){const ks=Object.keys(BOONS).filter(k=>(G.boons[k]||0)<(k==='nova'||k==='frost'||k==='loot'?3:5));const o=[];while(o.length<3){const k=pick(ks);if(!o.includes(k))o.push(k)}G.choose=o;ev('levelup',G.hero.x,G.hero.z)}
-function takeBoon(k){G.boons[k]=(G.boons[k]||0)+1;const h=G.hero;if(k==='hp'){h.max*=1.25;h.hp=h.max}G.choose=null;h.inv=Math.max(h.inv,.6)}
 
 /* ----- main step ----- */
 function step(dt){
- if(G.choose)return;
  G.t+=dt;const h=G.hero;
  if(G.state!=='play'){G.end-=dt;if(G.end<=0)G.done=true}
  for(const l of G.later)l.t-=dt;const due=G.later.filter(l=>l.t<=0);if(due.length){G.later=G.later.filter(l=>l.t>0);if(G.state==='play')due.forEach(l=>l.f())}
@@ -166,8 +165,7 @@ function step(dt){
  separate();stepShots(dt);stepTele(dt);stepPicks(dt);
  for(const z of G.zones)z.t-=dt;G.zones=G.zones.filter(z=>z.t>0);
  for(const b of G.bolts)b.t-=dt;G.bolts=G.bolts.filter(b=>b.t>0);
- G.foes=G.foes.filter(f=>!f.dead);G.allies=G.allies.filter(f=>!f.dead);
- if(G.xp>=G.need&&G.state==='play'){G.xp-=G.need;G.blv++;G.need=12+G.blv*9;rollBoons()}}
+ G.foes=G.foes.filter(f=>!f.dead);G.allies=G.allies.filter(f=>!f.dead);}
 
 function stepHero(h,dt){
  for(const k of['inv','dashCd','horn','slow','fl','swing'])if(h[k]>0)h[k]-=dt;
@@ -311,10 +309,10 @@ function stepTele(dt){for(const q of G.tele){q.t+=dt;if(q.own&&q.own.dead){q.dea
   else if(q.dmg){if(q.beam)G.bolts.push({x1:q.x,z1:q.z,y1:1.5,x2:q.x+Math.sin(q.a)*q.len,z2:q.z+Math.cos(q.a)*q.len,y2:1.5,t:.35,c:q.own.k==='witch'?'#8fe0ff':'#ff5a3c',w:9});ev('beam',q.x,q.z);
    const c=o=>{const dx=o.x-q.x,dz=o.z-q.z,f=dx*Math.sin(q.a)+dz*Math.cos(q.a),s=Math.abs(dx*Math.cos(q.a)-dz*Math.sin(q.a));if(!o.dead&&f>0&&f<q.len&&s<q.w/2+o.r*.4)hurtFriend(o,q.dmg,{air:1})};c(G.hero);G.allies.slice().forEach(c)}}
  G.tele=G.tele.filter(q=>!q.dead)}
-function stepPicks(dt){const h=G.hero,mag=5+boon('loot')*2.5;const val=3.4*Math.pow(1.175,G.n-1);
+function stepPicks(dt){const h=G.hero,mag=7.5;const val=3.4*Math.pow(1.175,G.n-1);
  for(const p of G.picks){p.t+=dt;if(p.t<.6){p.x+=p.vx*dt;p.z+=p.vz*dt;p.y=Math.max(.5,p.y+p.vy*dt);p.vy-=26*dt;continue}
   p.y=.7;const dx=h.x-p.x,dz=h.z-p.z,d=hyp(dx,dz);if(d<mag||G.state==='won'){const s=G.state==='won'?60:24;p.x+=dx/(d||1)*Math.min(d,s*dt);p.z+=dz/(d||1)*Math.min(d,s*dt)}
-  if(d<1.4&&!h.dead){p.dead=1;if(p.k==='cash')G.cash+=val*(1+.35*boon('loot'));if(p.k==='gem')G.gems++;if(p.k==='core')G.cores++;if(p.k==='hp')h.hp=Math.min(h.max,h.hp+h.max*.12);ev('pick',p.x,p.z,{p:p.k})}
+  if(d<1.4&&!h.dead){p.dead=1;if(p.k==='cash')G.cash+=val*1.35;if(p.k==='gem')G.gems++;if(p.k==='core')G.cores++;if(p.k==='hp')h.hp=Math.min(h.max,h.hp+h.max*.1);ev('pick',p.x,p.z,{p:p.k})}
   else if(p.t>40)p.dead=1}
  G.picks=G.picks.filter(p=>!p.dead)}
 
@@ -326,7 +324,7 @@ function director(dt){
  rate*=1+.45*Math.sin(G.t*.35)+Math.min(.5,G.t/200);
  if(d.type==='beasts'&&G.phase===0&&G.prog+G.foes.length>d.goal+8)return;
  G.spawnT-=dt*rate;if(G.spawnT>0||G.foes.length>=cap)return;
- const c=3+(Math.random()*(3+n*.12)|0);G.spawnT+=c;
+ const c=3+(Math.random()*(3+n*.1)|0);G.spawnT+=c;
  const gates=G.objs.filter(o=>o.k==='portal'&&!o.dead);let x,z,h=G.hero;
  if(gates.length&&Math.random()<.65){const g=pick(gates);x=g.x;z=g.z}
  else{let i=0;do{const a=rnd(TAU);x=h.x+Math.cos(a)*32;z=h.z+Math.sin(a)*32}while(hyp(x,z)>AR-1&&i++<30);if(hyp(x,z)>AR-1){const k=(AR-2)/hyp(x,z);x*=k;z*=k}}

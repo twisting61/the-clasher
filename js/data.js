@@ -106,20 +106,21 @@ const PRIZES=[
 ];
 const ASTRAL={id:'astral',name:'Astral form',text:'Fly untouchable for 7 seconds while beams of light strike everything near you.',cd:45};
 
-const BOONS={
- dmg:{name:'Sharpened',text:'+22% damage'},rate:{name:'Quick hands',text:'+16% attack speed'},
- multi:{name:'Split attack',text:'One more shot, two more lightning jumps, or a wider blade'},
- crit:{name:'Weak spots',text:'+12% chance to hit for double'},
- hp:{name:'Iron heart',text:'+25% health, and heal fully'},regen:{name:'Second wind',text:'Regain 1.2% health each second'},
- army:{name:'Inspire',text:'Army deals and survives 22% more'},speed:{name:'Light feet',text:'+10% speed, faster dash'},
- orbit:{name:'Orbit blades',text:'A spinning blade circles you'},cdr:{name:'Overcharge',text:'Powers recharge 14% faster'},
- nova:{name:'Fire ring',text:'A burst of fire every 4 seconds'},frost:{name:'Frostbite',text:'Your hits slow demons'},
- loot:{name:'Treasure sense',text:'+35% money, wider pickup'}
+/* Level ups: the player picks one, for good, after every 10 levels cleared.
+   gives: dmg +22% damage, rate +16% attack speed, multi extra shots, crit +12% double hits, hp +25% health,
+   regen 1.2% health a second, army +22% army power, speed +10%, orbit spinning blades, cdr 14% faster powers, nova fire ring, frost slowing hits */
+const LEVEL_UP_EVERY=10;
+const LEVELUPS={
+ destroyer:{name:'Destroyer',icon:'multi',text:'+66% damage, 2 extra shots with every attack, and a much better chance to hit for double.',gives:{dmg:3,multi:2,crit:2}},
+ titan:{name:'Titan',icon:'hp',text:'Almost double health, constant healing, +44% damage and faster feet.',gives:{hp:3,regen:3,dmg:2,speed:2}},
+ warlord:{name:'Warlord',icon:'army',text:'Your whole army deals and survives about twice as much. You gain +44% damage.',gives:{army:5,dmg:2,regen:1}},
+ storm:{name:'Storm bringer',icon:'nova',text:'4 blades spin around you, fire bursts out every 4 seconds, your hits slow demons and powers recharge over a third faster.',gives:{orbit:4,nova:3,frost:2,cdr:3,dmg:1}}
 };
+const levelUpsDue=s=>Math.floor(s.cleared/LEVEL_UP_EVERY)-Object.values(s.ups).reduce((a,b)=>a+b,0);
 const ORDERS={follow:'Follow',charge:'Charge',hold:'Hold'};
 
 const newSave=()=>({v:1,cash:300,gems:5,cores:0,slain:0,cleared:0,stars:{},hero:'rhea',vehicle:'jeep',beast:null,
- gear:{weapon:0,armor:0,boots:0,core:0},veh:{jeep:0},army:{rifle:3,guard:1},ulv:{},beasts:{},astral:false,
+ gear:{weapon:0,armor:0,boots:0,core:0},veh:{jeep:0},army:{rifle:3,guard:1},ulv:{},beasts:{},ups:{},astral:false,
  armyName:'Earth Guard',color:'#2f8f8a',seen:{},won:false,mute:false,music:true,low:false});
 const armyCap=s=>6+Math.min(19,s.cleared);
 const armyUsed=s=>Object.entries(s.army).reduce((n,[k,c])=>n+UNITS[k].slots*c,0);

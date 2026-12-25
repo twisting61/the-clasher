@@ -178,7 +178,6 @@ function handleEvents(){
   else if(k==='vehicle'||k==='vehicleOff'){ring(e.x,e.z,8,'#7ff0e4',.6);burst(e.x,1,e.z,26,9,'#c8f8f0',.7,.6);sfx('vehicle')}
   else if(k==='jetpass')APP.flyby={t:0,x:e.x,z:e.z};
   else if(k==='prize')prizeToast(e.p);
-  else if(k==='levelup')sfx('level');
   else if(k==='order')sfx('gem')}
  G.ev.length=0;
  if(APP.flyby){const f=APP.flyby;f.t+=1/60;for(let i=-1;i<=1;i++)put('jet',f.x+(f.t-.7)*90,11,f.z+i*5-Math.abs(i)*0,Math.PI/2,1.3,0,0,0,0,G.S.color);if(f.t>1.5)APP.flyby=null}}
