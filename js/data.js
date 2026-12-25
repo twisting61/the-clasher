@@ -1,0 +1,127 @@
+/* ---------- DATA: everything you can tune lives here ---------- */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=Math.hypot, TAU=Math.PI*2;
+const rnd=(a,b)=>b===undefined?Math.random()*(a??1):a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
+const AR=56; // battlefield radius
+
+const HEROES={
+ rhea:{name:'Rhea',role:'Commander',weapon:'Pulse rifle',hp:210,speed:9.6,atk:'gun',dmg:13,rate:6.5,range:23,
+  text:'Fast rifle, long range. Balanced and easy to lead with.',abil:'Airstrike',abilText:'Eight bombs fall on the thickest part of the horde.',cd:16},
+ kato:{name:'Kato',role:'Blade master',weapon:'Storm katana',hp:250,speed:11,atk:'blade',dmg:52,rate:2.3,range:6.4,
+  text:'Fights up close. Each cut hits every demon in front of him and heals him a little.',abil:'Whirlwind',abilText:'Spin for 3 seconds, cutting everything around you.',cd:13},
+ bastion:{name:'Bastion',role:'Juggernaut',weapon:'Scatter cannon',hp:360,speed:8.2,atk:'scatter',dmg:14,rate:1.9,range:15,
+  text:'Slow and very hard to kill. His cannon shreds groups at short range.',abil:'Shield dome',abilText:'For 6 seconds nobody inside the dome takes damage.',cd:20},
+ nyra:{name:'Nyra',role:'Storm caller',weapon:'Thunder staff',hp:180,speed:10,atk:'chain',dmg:34,rate:2.6,range:18,
+  text:'Fragile. Her lightning jumps from demon to demon.',abil:'Thunderstorm',abilText:'Lightning hits 30 times across the battlefield.',cd:17}
+};
+const GEAR={
+ weapon:{name:'Weapon',stat:'damage',step:1.24,cost:260,names:['Standard issue','Tempered','Rail-forged','Dragon steel','Thunder core','Plasma edge','Sunfire','Void-touched','Titan','Starmetal','Seraph','Demonbane','Earthguard']},
+ armor:{name:'Armor',stat:'health',step:1.19,cost:220,names:['Field vest','Steel plate','Composite','Dragon scale','Reactor plate','Aegis','Sunfire mail','Void shell','Titan plate','Starmetal','Seraph guard','Demonbane','Earthguard']},
+ boots:{name:'Boots',stat:'speed and dash',step:1.03,cost:160,names:['Combat boots','Spring steel','Jet assist','Wind runners','Grav boots','Blink steps','Sunfire','Void walkers','Titan stride','Starmetal','Seraph wings','Demonbane','Earthguard']},
+ core:{name:'Power core',stat:'power recharge',step:.95,cost:200,names:['Basic cell','Dual cell','Arc cell','Dragon heart','Fusion cell','Aegis cell','Sun cell','Void cell','Titan cell','Star cell','Seraph cell','Demonbane','Earthguard']}
+};
+const GEAR_MAX=12;
+const gearCost=(k,t)=>({cash:Math.round(GEAR[k].cost*Math.pow(1.4,t)/10)*10,gems:t>=6?(t-5)*3:0});
+
+const VEHICLES={
+ jeep:{name:'Raider jeep',hp:340,speed:15.5,fuel:22,cash:0,gems:0,text:'Quick machine-gun car. Ram small demons.',atk:'gun',dmg:15,rate:9,range:21,ram:50,r:1.7},
+ tank:{name:'Mammoth tank',hp:1000,speed:8.8,fuel:26,cash:1500,gems:5,text:'Thick armor and a cannon that blows up whole groups.',atk:'cannon',dmg:130,rate:1.3,range:25,splash:5,ram:80,r:2.4},
+ heli:{name:'Hornet gunship',hp:480,speed:13,fuel:20,cash:4500,gems:25,fly:4.6,text:'Flies above claws and teeth and fires rockets.',atk:'rocket',dmg:62,rate:3.4,range:23,splash:3.4,r:2},
+ jet:{name:'Falcon fighter jet',hp:440,speed:24,fuel:17,cash:12000,gems:60,fly:5.6,text:'Never stops moving. Guns in front, bombs underneath.',atk:'gun',dmg:26,rate:12,range:28,bombs:1,r:2},
+ mech:{name:'Colossus mech',hp:1700,speed:9.6,fuel:25,cash:26000,gems:110,text:'A walking fortress with piercing lasers and a ground stomp.',atk:'laser',dmg:64,rate:4.5,range:24,stomp:1,ram:60,r:2.4}
+};
+const vehCost=l=>({cash:Math.round(500*Math.pow(1.45,l)/10)*10,gems:l>=5?(l-4)*2:0});
+
+const UNITS={
+ rifle:{name:'Rifleman',slots:1,cost:120,lvl:1,hp:85,dmg:9,rate:3,range:17,speed:9.5,atk:'gun',text:'Cheap, steady fire.'},
+ guard:{name:'Shield guard',slots:1,cost:200,lvl:1,hp:260,dmg:20,rate:1.4,range:3.2,speed:9.8,atk:'melee',text:'Holds the front. Demons go for guards first.'},
+ medic:{name:'Medic',slots:1,cost:320,lvl:3,hp:95,dmg:5,rate:2,range:13,speed:10,atk:'gun',heal:9,text:'Heals you and the soldiers nearby.'},
+ rocket:{name:'Rocket trooper',slots:2,cost:520,lvl:4,hp:110,dmg:62,rate:.75,range:20,speed:9,atk:'rocket',splash:3.4,text:'Rockets that hit groups.'},
+ sniper:{name:'Sniper',slots:2,cost:760,lvl:7,hp:80,dmg:130,rate:.8,range:30,speed:9.3,atk:'snipe',text:'Picks off the biggest demon in range.'},
+ drone:{name:'Attack drone',slots:2,cost:1200,gems:4,lvl:9,hp:120,dmg:13,rate:6,range:18,speed:13,atk:'gun',fly:4,text:'Flies out of reach of claws.'},
+ btank:{name:'Battle tank',slots:4,cost:2600,gems:10,lvl:11,hp:900,dmg:120,rate:.9,range:22,speed:8.5,atk:'cannon',splash:4.4,r:1.9,text:'Your own tank crew.'}
+};
+const unitUp=l=>({cash:Math.round(190*Math.pow(1.42,l)/10)*10,gems:l>=6?(l-5):0});
+const UNIT_MAX=12;
+
+const BEASTS={
+ wolf:{name:'Ember wolf',from:6,hp:380,dmg:44,rate:2.2,range:3,speed:15,text:'Hunts fast and bites hard.'},
+ rhino:{name:'Stone rhino',from:11,hp:1100,dmg:110,rate:.9,range:4,speed:11.5,aoe:4.5,text:'Smashes everything around it.'},
+ drake:{name:'Storm drake',from:14,hp:800,dmg:85,rate:1.9,range:14,speed:13,fly:4,aoe:3.6,text:'Flies and breathes blue fire.'}
+};
+const BEAST_MAX=12, coreCost=l=>4+l*4;
+
+/* one enemy on the field = the leader of a pack; level.pack says how many demons that is */
+const FOES={
+ imp:{hp:40,dmg:9,speed:6.4,r:.8,ai:'melee',xp:1,mass:1},
+ spitter:{hp:36,dmg:12,speed:5,r:.8,ai:'range',range:15,xp:1,mass:1},
+ wing:{hp:44,dmg:12,speed:9.5,r:.8,ai:'melee',fly:2.2,xp:1,mass:1},
+ bomber:{hp:34,dmg:34,speed:7.8,r:.9,ai:'bomb',xp:1,mass:1},
+ brute:{hp:300,dmg:32,speed:3.9,r:1.6,ai:'brute',xp:4,mass:4},
+ shaman:{hp:110,dmg:10,speed:4.6,r:.9,ai:'shaman',range:18,xp:3,mass:2},
+ wolf:{hp:150,dmg:15,speed:9,r:1.1,ai:'melee',beast:1,xp:2,mass:1},
+ rhino:{hp:620,dmg:38,speed:5,r:2,ai:'charge',beast:1,xp:5,mass:3},
+ drake:{hp:420,dmg:18,speed:7,r:1.6,ai:'range',range:16,fly:4,beast:1,xp:5,mass:3},
+ ogre:{hp:5200,dmg:40,speed:5,r:3,ai:'boss',xp:20,mass:20},
+ witch:{hp:4600,dmg:34,speed:6,r:2.4,ai:'boss',xp:20,mass:20},
+ king:{hp:9500,dmg:44,speed:5.6,r:3.6,ai:'boss',xp:50,mass:60}
+};
+const BIOMES={
+ city:{a:'#756f70',b:'#575158',c:'#8d837e',sky:'#e8896a',top:'#7a3a4c',sun:'#ffd2a0',amb:'#8c7a90',props:['ruin','ruin','car','rock']},
+ forest:{a:'#6f8a45',b:'#4f7038',c:'#a08a55',sky:'#f0b98a',top:'#7f7fa0',sun:'#ffe6b8',amb:'#8a9a8c',props:['tree','tree','tree','rock']},
+ desert:{a:'#d99a5c',b:'#c07c48',c:'#ecb878',sky:'#f7c08a',top:'#c9695a',sun:'#fff0cc',amb:'#b08a80',props:['mesa','cactus','rock','ribs']},
+ ice:{a:'#7899b0',b:'#5e7f97',c:'#90adbe',sky:'#c5dce8',top:'#5b7ea6',sun:'#fff4e2',amb:'#8aa4c4',props:['spire','spire','pine','rock']},
+ ash:{a:'#57504f',b:'#403a3c',c:'#6c6262',sky:'#b5563f',top:'#3a1c26',sun:'#ffd2ac',amb:'#7c626c',props:['basalt','basalt','ribs','deadtree'],lava:1},
+ hell:{a:'#3b2a30',b:'#291c22',c:'#4d363a',sky:'#d23a26',top:'#2c0a14',sun:'#ffc6a4',amb:'#7a5a66',props:['basalt','spike','spike','ribs'],lava:1}
+};
+const LEVELS=[
+ {name:'First contact',biome:'city',type:'kill',goal:90,mix:{imp:10},pack:20,brief:'Demons are pouring into the city. Cut them down.'},
+ {name:'Hold the square',biome:'city',type:'survive',goal:75,mix:{imp:10,spitter:3},pack:30,brief:'Help is on the way. Stay alive until it lands.'},
+ {name:'Close the gates',biome:'forest',type:'portals',goal:3,mix:{imp:10,spitter:3,wing:2},pack:45,brief:'Three gates feed the horde. Destroy them all.'},
+ {name:'Save the reactor',biome:'city',type:'defend',goal:90,mix:{imp:10,spitter:2,bomber:3},pack:60,brief:'The reactor powers the shield over the last city. Guard it.'},
+ {name:'Gorefang',biome:'desert',type:'boss',boss:['ogre'],bossName:'Gorefang the Breaker',tint:'#c8442e',mix:{imp:10,spitter:2},pack:85,brief:'The first general. Step out of the red marks before he hits.'},
+ {name:'Wolves of the wild',biome:'forest',type:'beasts',goal:40,mix:{wolf:10,imp:3},alpha:'wolf',alphaName:'Alpha of the ember pack',pack:130,brief:'Beat the pack and its alpha, and one wolf will fight for you.',beast:'wolf'},
+ {name:'Free the captives',biome:'desert',type:'rescue',goal:4,mix:{imp:10,brute:1.4,spitter:2},pack:170,brief:'Four cages of soldiers. Stand beside a cage to break it open.'},
+ {name:'Night raid',biome:'city',type:'survive',goal:95,dark:1,mix:{imp:8,wing:5,bomber:2},pack:210,brief:'No light, no backup. Watch for their eyes.'},
+ {name:'Frozen gates',biome:'ice',type:'portals',goal:4,mix:{imp:10,brute:1.2,shaman:.6,spitter:2},pack:190,brief:'Four gates in the snow. Kill the shamans first: they heal the rest.'},
+ {name:'The frost witch',biome:'ice',type:'boss',boss:['witch'],bossName:'Ysra the Frost Witch',tint:'#6fc4e8',mix:{wing:6,imp:8},pack:250,brief:'She rains ice from the sky. Keep moving.'},
+ {name:'Stone stampede',biome:'desert',type:'beasts',goal:44,mix:{rhino:3,wolf:8},alpha:'rhino',alphaName:'Old Ironhide',pack:320,brief:'Rhinos charge in a straight line. Dodge sideways.',beast:'rhino'},
+ {name:'Last reactor',biome:'ice',type:'defend',goal:110,mix:{imp:10,bomber:4,brute:2,wing:3},pack:360,brief:'If this one falls, the north freezes for good.'},
+ {name:'Burning gates',biome:'ash',type:'portals',goal:5,mix:{imp:10,brute:2,shaman:1.5,spitter:3,wolf:2},pack:480,brief:'Five gates on the volcano, each one heavily guarded.'},
+ {name:'Dragon ridge',biome:'ash',type:'beasts',goal:50,mix:{drake:3,rhino:1.6,wolf:7},alpha:'drake',alphaName:'Skyrender',pack:900,brief:'Beat the sky beasts and take their supernatural power.',beast:'drake',astral:1},
+ {name:'The bone colossus',biome:'ash',type:'boss',boss:['ogre'],bossName:'Molgrath the Colossus',tint:'#d9cbb0',size:1.35,mix:{imp:8,brute:1.6,bomber:3},pack:1300,brief:'Bigger, faster and angrier than Gorefang.'},
+ {name:'Endless night',biome:'hell',type:'survive',goal:120,dark:1,mix:{imp:8,wing:4,brute:2,bomber:3,shaman:1},pack:1500,brief:'Two minutes in the dark, inside their own land.'},
+ {name:'Prison of fire',biome:'hell',type:'rescue',goal:6,mix:{imp:8,brute:2.5,spitter:4,wing:3,shaman:1.4},pack:1900,brief:'Six cages. The best soldiers on earth are inside.'},
+ {name:'Beast king',biome:'forest',type:'beasts',goal:60,mix:{drake:3,rhino:3,wolf:7},alpha:'rhino',alphaName:'Worldhorn',size:1.3,pack:2300,brief:'The last wild herd. A rich hunt for crystal cores.'},
+ {name:'Three generals',biome:'hell',type:'boss',boss:['ogre','witch','ogre'],bossName:'The three generals',tint:'#b8328a',mix:{imp:8,wing:3,spitter:3},pack:2700,brief:'They stand together at the king\u2019s door.',hpMul:.6},
+ {name:'The Demon King',biome:'hell',type:'boss',boss:['king'],bossName:'Vorrakh, the Demon King',tint:'#e5322d',mix:{imp:8,brute:1.5,wing:3,bomber:2},pack:4000,brief:'Beat him and the earth is free.'}
+];
+const TYPE_TEXT={kill:'Hunt',survive:'Survive',portals:'Destroy the gates',defend:'Defend',rescue:'Rescue',beasts:'Beast hunt',boss:'Boss fight'};
+
+const PRIZES=[
+ {id:'heal',at:5000,name:'Healing light',text:'Heals you and your whole army, and brings back up to 4 fallen soldiers.',cd:24},
+ {id:'horn',at:60000,name:'War horn',text:'For 8 seconds you and your army hit 70% harder and run faster.',cd:28},
+ {id:'halo',at:300000,name:'Guardian halo',text:'Once in every battle, you get back up when you fall.'},
+ {id:'sword',at:1000000,name:'Worldsplitter',text:'The giant sword. One swing wipes out thousands of demons.',cd:30}
+];
+const ASTRAL={id:'astral',name:'Astral form',text:'Fly untouchable for 7 seconds while beams of light strike everything near you.',cd:45};
+
+const BOONS={
+ dmg:{name:'Sharpened',text:'+22% damage'},rate:{name:'Quick hands',text:'+16% attack speed'},
+ multi:{name:'Split attack',text:'One more shot, two more lightning jumps, or a wider blade'},
+ crit:{name:'Weak spots',text:'+12% chance to hit for double'},
+ hp:{name:'Iron heart',text:'+25% health, and heal fully'},regen:{name:'Second wind',text:'Regain 1.2% health each second'},
+ army:{name:'Inspire',text:'Army deals and survives 22% more'},speed:{name:'Light feet',text:'+10% speed, faster dash'},
+ orbit:{name:'Orbit blades',text:'A spinning blade circles you'},cdr:{name:'Overcharge',text:'Powers recharge 14% faster'},
+ nova:{name:'Fire ring',text:'A burst of fire every 4 seconds'},frost:{name:'Frostbite',text:'Your hits slow demons'},
+ loot:{name:'Treasure sense',text:'+35% money, wider pickup'}
+};
+const ORDERS={follow:'Follow',charge:'Charge',hold:'Hold'};
+
+const newSave=()=>({v:1,cash:300,gems:5,cores:0,slain:0,cleared:0,stars:{},hero:'rhea',vehicle:'jeep',beast:null,
+ gear:{weapon:0,armor:0,boots:0,core:0},veh:{jeep:0},army:{rifle:3,guard:1},ulv:{},beasts:{},astral:false,
+ armyName:'Earth Guard',color:'#2f8f8a',seen:{},won:false,mute:false,music:true,low:false});
+const armyCap=s=>6+Math.min(19,s.cleared);
+const armyUsed=s=>Object.entries(s.army).reduce((n,[k,c])=>n+UNITS[k].slots*c,0);
+const hasPrize=(s,id)=>s.slain>=PRIZES.find(p=>p.id===id).at;
+const levelPay=L=>Math.round(330*Math.pow(1.21,L-1)/10)*10;
