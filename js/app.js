@@ -149,7 +149,7 @@ function bindInput(){
  $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){audio();APP.tab=b.dataset.tab;sfx('click');hub()}};
  $('#body').onclick=e=>{const l=e.target.closest('[data-lv]'),a=e.target.closest('[data-a]');audio();if(l&&!l.disabled){APP.sel=+l.dataset.lv;sfx('click');hub(true)}else if(a&&!a.disabled)act(a.dataset.a)};
  $('#modal').onclick=e=>{const b=e.target.closest('[data-u]'),m=e.target.closest('[data-m]');if(b)takeLevelUp(b.dataset.u);if(!m)return;const k=m.dataset.m,S=APP.S,re=()=>APP.mode==='battle'?pauseGame():settings();sfx('click');
-  if(k==='resume'){APP.paused=false;closeModal()}if(k==='retreat'){S.cash+=Math.round(G.cash*.5);S.gems+=G.gems;S.cores+=G.cores;goHub('map')}if(k==='sound'){S.mute=!S.mute;save();re()}if(k==='music'){S.music=!S.music;save();re()}if(k==='low'){S.low=!S.low;W=0;save();re()}if(k==='close')closeModal();
+  if(k==='resume'){APP.paused=false;closeModal()}if(k==='retreat'){S.cash+=Math.round(G.cash*.5);S.gems+=G.gems;S.cores+=G.cores;goHub('map')}if(k==='sound'){S.mute=!S.mute;save();re()}if(k==='music'){S.music=!S.music;save();re()}if(k==='low'){S.low=!S.low;S.qset=true;tiny=false;setQuality(S.low);save();re()}if(k==='close')closeModal();
   if(k==='upgrade')goHub('gear');if(k==='again'){fight()}
   if(k==='copy'){const c=$('#code');c.select();navigator.clipboard.writeText(c.value).then(()=>$('#cmsg').textContent='Copied.').catch(()=>$('#cmsg').textContent='Copying is blocked here. The code is selected, so copy it by hand.')}
   if(k==='loadcode'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));if(o.v!==1)throw 0;APP.S=fix(o);save();goHub('map')}catch(_){$('#cmsg').textContent='That code does not work. Paste the whole code and try again.'}}
@@ -168,10 +168,11 @@ function tick(dt){
   drawBattle(run?dt:0);drawOverlay(run?dt:0)}
  else{drawCamp(dt,APP.mode==='title');ovx.clearRect(0,0,ov.width,ov.height)}
  /* drop to lighter drawing if the device struggles */
- if(dt>.034)slow++;else slow=Math.max(0,slow-2);if(slow>150&&!APP.S.low){APP.S.low=true;W=0;slow=0}}
-function boot(d){
+ if(dt>.034)slow++;else slow=Math.max(0,slow-2);if(slow>70){slow=0;if(!APP.S.low){APP.S.low=true;setQuality(true)}else if(!tiny){tiny=true;setQuality(true)}}}
+async function boot(d){
+ $('#start').disabled=true;try{await loadModels()}catch(e){$('#title p').textContent='The 3D models could not be opened. Please update your browser and try again.';$('#start').classList.add('hide');return}
  APP.S=fix(load()||(d&&d.save));ov=$('#ov');ovx=ov.getContext('2d');$('#gearbtn').innerHTML=ic('cog');$('#pause').innerHTML=ic('pause');
- try{initRender($('#cv'),APP.S.low)}catch(e){$('#title p').textContent='This game needs 3D graphics (WebGL), and this browser has them turned off. Try another browser or device.';$('#start').classList.add('hide');return}
- makeThumbs();bindInput();$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Start the war';requestAnimationFrame(frame)}
+ if(!APP.S.qset&&matchMedia('(pointer:coarse)').matches)APP.S.low=true;try{initRender($('#cv'),APP.S.low)}catch(e){$('#title p').textContent='This game needs 3D graphics (WebGL), and this browser has them turned off. Try another browser or device.';$('#start').classList.add('hide');return}
+ makeThumbs();bindInput();$('#start').disabled=false;$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Start the war';requestAnimationFrame(frame)}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save:APP.S}));
  if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{})}

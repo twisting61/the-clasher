@@ -67,12 +67,12 @@ const FOES={
  king:{hp:9500,dmg:44,speed:5.6,r:3.6,ai:'boss',xp:50,mass:60}
 };
 const BIOMES={
- city:{a:'#756f70',b:'#575158',c:'#8d837e',sky:'#e8896a',top:'#7a3a4c',sun:'#ffd2a0',amb:'#8c7a90',props:['ruin','ruin','car','rock']},
- forest:{a:'#6f8a45',b:'#4f7038',c:'#a08a55',sky:'#f0b98a',top:'#7f7fa0',sun:'#ffe6b8',amb:'#8a9a8c',props:['tree','tree','tree','rock']},
- desert:{a:'#d99a5c',b:'#c07c48',c:'#ecb878',sky:'#f7c08a',top:'#c9695a',sun:'#fff0cc',amb:'#b08a80',props:['mesa','cactus','rock','ribs']},
- ice:{a:'#7899b0',b:'#5e7f97',c:'#90adbe',sky:'#c5dce8',top:'#5b7ea6',sun:'#fff4e2',amb:'#8aa4c4',props:['spire','spire','pine','rock']},
+ city:{a:'#6b655f',b:'#4c4742',c:'#7f766b',sky:'#e8896a',top:'#7a3a4c',sun:'#ffd2a0',amb:'#8c7a90',props:['ruin','ruin','car','rock']},
+ forest:{a:'#4c5a33',b:'#364526',c:'#6e6440',sky:'#d9b490',top:'#5f7394',sun:'#ffe6b8',amb:'#8a9a8c',props:['tree','tree','tree','rock']},
+ desert:{a:'#94704d',b:'#785338',c:'#a6835e',sky:'#dba271',top:'#7d6470',sun:'#ffe2b4',amb:'#b08a80',props:['mesa','cactus','rock','ribs']},
+ ice:{a:'#8398a6',b:'#647b8c',c:'#9fb0ba',sky:'#a9bfcc',top:'#5b7ea6',sun:'#fff4e2',amb:'#8aa4c4',props:['spire','spire','pine','rock']},
  ash:{a:'#57504f',b:'#403a3c',c:'#6c6262',sky:'#b5563f',top:'#3a1c26',sun:'#ffd2ac',amb:'#7c626c',props:['basalt','basalt','ribs','deadtree'],lava:1},
- hell:{a:'#3b2a30',b:'#291c22',c:'#4d363a',sky:'#d23a26',top:'#2c0a14',sun:'#ffc6a4',amb:'#7a5a66',props:['basalt','spike','spike','ribs'],lava:1}
+ hell:{a:'#3b2a30',b:'#291c22',c:'#4d363a',sky:'#b23c26',top:'#22101a',sun:'#ffc6a4',amb:'#7a5a66',props:['basalt','spike','spike','ribs'],lava:1}
 };
 const LEVELS=[
  {name:'First contact',biome:'city',type:'kill',goal:90,mix:{imp:10},pack:20,brief:'Demons are pouring into the city. Cut them down.'},

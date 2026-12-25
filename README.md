@@ -31,8 +31,10 @@ The game works with no internet connection.
 | `index.html` | Page layout and styles |
 | `js/data.js` | Heroes, gear, vehicles, army, beasts, levels and prizes. Change numbers here to tune the game |
 | `js/sim.js` | Battle rules: movement, damage, enemies, bosses, goals and rewards |
-| `js/models.js` | The 3D models, built from simple shapes |
-| `js/render.js` | Drawing, camera and effects |
+| `js/models.js` | Opens the 3D models and animates them on the graphics card: walking, attacking, wings, capes |
+| `js/models-data.js` | The finished 3D models. Made by `tools/`, so don't edit it by hand |
+| `tools/` | The sculpting code for every model. Only needed to change a model: run `npm install three@0.128.0 meshoptimizer@0.22` and then `node tools/build-models.js` |
+| `js/render.js` | Land, light, glow, smoke, camera and effects |
 | `js/app.js` | Menus, controls, sound and saving |
 | `sw.js` | Saves the game on the device for offline play. If you add a file to the game, add it to the list in here |
 | `lib/` | three.js r128, the 3D library (MIT license) |
