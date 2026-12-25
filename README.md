@@ -2,6 +2,8 @@
 
 A 3D browser game. Pick a hero, build an army, drive tanks and fly jets, and fight demons and beasts through 20 levels up to the Demon King.
 
+You can play the game here: [PLAY](https://twisting61.github.io/the-clasher/)
+
 ## Play
 
 Open `index.html` in a browser. There is nothing to install or build. You need an internet connection, because three.js and the fonts load from the web.
