@@ -6,7 +6,10 @@ You can play the game here: [PLAY](https://twisting61.github.io/the-clasher/)
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install or build. You need an internet connection, because three.js and the fonts load from the web.
+The game works with no internet connection.
+
+- **On a computer:** download the whole folder and open `index.html` in a browser. There is nothing to install or build.
+- **From a web link (GitHub Pages):** open the link once while online. The game saves itself on the device and works offline after that. On a phone, use "Add to Home Screen" to get it as an app.
 
 ## Controls
 
@@ -31,5 +34,8 @@ Open `index.html` in a browser. There is nothing to install or build. You need a
 | `js/models.js` | The 3D models, built from simple shapes |
 | `js/render.js` | Drawing, camera and effects |
 | `js/app.js` | Menus, controls, sound and saving |
+| `sw.js` | Saves the game on the device for offline play. If you add a file to the game, add it to the list in here |
+| `lib/` | three.js r128, the 3D library (MIT license) |
+| `fonts/` | Teko and Barlow (SIL Open Font License) |
 
 The scripts share one global scope and must load in the order above. Progress is saved in the browser with `localStorage`.

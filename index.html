@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Clasher</title>
 <meta name="claude:search" content="The Clasher is a 3D action game played in the browser. You pick a hero, build an army, drive tanks and fly jets, and fight demons and beasts through 20 levels up to the Demon King. Between battles you spend money, diamonds and crystal cores on gear, soldiers and beast companions. It looks like a stylised low-poly battlefield under a red sky, similar to a horde survival or army battle game.">
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b0f16">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{color-scheme:dark;--ox:#2b0f16;--ox2:#421a23;--ox3:#5e2731;--bone:#f8ecdc;--dim:#d9bdb0;--red:#e5472a;--teal:#4fc4b8;--gold:#f3c04c;--gem:#7fe6ff;--core:#d3a2ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -100,10 +102,11 @@ label{font-size:14px;color:var(--dim);display:block;margin-bottom:12px}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if(!window.THREE){document.querySelector('#title p').textContent='The 3D library did not load. Check your connection and reload the page.';document.querySelector('#start').textContent='Could not load'}</script>
+<script src="lib/three.min.js"></script>
+<script>if(!window.THREE){document.querySelector('#title p').textContent='A game file is missing. Keep index.html in the same folder as lib, js and fonts, then reload.';document.querySelector('#start').textContent='Could not load'}</script>
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/models.js"></script>
 <script src="js/render.js"></script>
-<script src="js/app.js"></script></body></html>
+<script src="js/app.js"></script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
