@@ -26,6 +26,7 @@ Choose the mode on the Levels screen before any battle. The numbers for each mod
 | Prize powers | 2 to 5 | Buttons |
 | Vehicle | V or F | Button |
 | Army order | Q | Button |
+| Big map | M | Tap the small map |
 | Pause | Esc or P | Pause button |
 
 ## Code

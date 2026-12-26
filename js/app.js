@@ -132,20 +132,43 @@ function hud(dt){const h=G.hero,S=G.S,q=(s,p,t)=>{const e=$(s);e.firstElementChi
  $('#lm').innerHTML=`<span class="cg">${ic('coin')}${fmt(G.cash)}</span><span class="cd">${ic('gem')}${G.gems}</span>${G.cores?`<span class="cc">${ic('core')}${G.cores}</span>`:''}`;$('#kl').innerHTML=`${ic('skull')} <b>${fmt(S.slain)}</b> slain`;
  const own=4+['heal','horn','sword'].filter(k=>hasPrize(S,k)).length+(S.astral?1:0);if(own!==slots.length)buildBar();
  document.querySelectorAll('#bar .ab').forEach((e,i)=>{const k=slots[i][0];let c=0,m=1;if(k==='dash'){c=Math.max(0,h.dashCd);m=2.2}else if(k==='veh'){c=v?0:(1-h.vehCharge)*48;m=48}else if(k!=='order'){c=Math.max(0,G.cds[k]);m=cdMax(k)}e.classList.toggle('rdy',c<=0);e.children[1].style.height=clamp(c/m,0,1)*100+'%';e.children[2].textContent=c>0&&k!=='dash'?Math.ceil(c):'';if(k==='order'&&e.dataset.o!==G.order){e.dataset.o=G.order;e.firstElementChild.outerHTML=ic(G.order)}});
- if(banT>0&&(banT-=dt)<=0)$('#ban').classList.remove('on');if(tipT>0&&(tipT-=dt)<=0)$('#tip').classList.add('hide')}
+ drawMap($('#mini canvas'));if(banT>0&&(banT-=dt)<=0)$('#ban').classList.remove('on');if(tipT>0&&(tipT-=dt)<=0)$('#tip').classList.add('hide')}
+
+/* ----- the map: up on the map is up on the screen ----- */
+function mark(c,k,x,y,r){c.lineWidth=Math.max(1,r*.22);c.strokeStyle='#160609';c.beginPath();
+ if(k==='zombie'){c.fillStyle='#ff5a3c';c.arc(x,y,r,0,TAU);c.fill();return}
+ if(k==='army'){c.fillStyle='#7fd8ff';c.arc(x,y,r,0,TAU);c.fill();return}
+ if(k==='nest'){c.fillStyle='#a8f03a';for(let i=0;i<16;i++){const a=i/16*TAU,q=i%2?r*.6:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill();c.stroke();c.fillStyle='#160609';c.beginPath();c.arc(x,y,r*.3,0,TAU);c.fill();return}
+ if(k==='boss'){c.fillStyle='#ff2a1a';c.arc(x,y,r,0,TAU);c.fill();c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x-r*.35,y-r*.1,r*.2,0,TAU);c.arc(x+r*.35,y-r*.1,r*.2,0,TAU);c.fill();c.fillRect(x-r*.35,y+r*.35,r*.7,r*.18);return}
+ if(k==='people'){c.fillStyle='#ffd84a';c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath()}
+ if(k==='truck'){c.fillStyle='#5fe8b0';c.rect(x-r,y-r*.65,r*2,r*1.3)}
+ if(k==='cage'){c.fillStyle='#ffb45e';c.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
+ if(k==='reactor'){c.fillStyle='#7ff0e4';for(let i=0;i<6;i++)c[i?'lineTo':'moveTo'](x+Math.cos(i/6*TAU)*r,y+Math.sin(i/6*TAU)*r);c.closePath()}
+ if(k==='hero'){const a=G?-G.hero.rot+Math.PI/2:-Math.PI/2;c.fillStyle='#fff';c.moveTo(x+Math.cos(a)*r*1.25,y+Math.sin(a)*r*1.25);c.lineTo(x+Math.cos(a+2.5)*r,y+Math.sin(a+2.5)*r);c.lineTo(x+Math.cos(a-2.5)*r,y+Math.sin(a-2.5)*r);c.closePath()}
+ c.fill();c.stroke()}
+function drawMap(cv){const s=cv.clientWidth,p=Math.min(devicePixelRatio||1,2);if(!s||!G)return;if(cv.width!==Math.round(s*p))cv.width=cv.height=Math.round(s*p);const c=cv.getContext('2d'),m=s/2,k=(m-3)/(AR+2),u=Math.max(.9,s/190),X=x=>m+x*k,Y=z=>m+z*k;c.setTransform(p,0,0,p,0,0);c.clearRect(0,0,s,s);
+ c.fillStyle='#2b0f16e0';c.beginPath();c.arc(m,m,m-2,0,TAU);c.fill();c.strokeStyle='#8a4a52';c.lineWidth=2;c.stroke();c.fillStyle='#5e3a3e';for(const o of G.obst){c.beginPath();c.arc(X(o.x),Y(o.z),Math.max(1.5,o.r*k),0,TAU);c.fill()}
+ if(G.evac)mark(c,'truck',X(G.evac.x),Y(G.evac.z),6*u);for(const o of G.objs)if(!o.dead)mark(c,o.k==='portal'?'nest':o.k,X(o.x),Y(o.z),(o.k==='portal'?8:6.5)*u);
+ for(const f of G.foes)if(!f.boss&&!f.dead)mark(c,'zombie',X(f.x),Y(f.z),(f.f.mass>2?2.9:1.9)*u);for(const a of G.allies)mark(c,'army',X(a.x),Y(a.z),1.8*u);
+ const seen=new Set();for(const o of G.civs)if(!o.dead){if(o.st==='hide'){if(seen.has(o.g))continue;seen.add(o.g);mark(c,'people',X(o.x),Y(o.z),5.5*u)}else mark(c,'people',X(o.x),Y(o.z),3*u)}
+ for(const b of G.bosses)if(!b.dead)mark(c,'boss',X(b.x),Y(b.z),7*u);if(!G.hero.dead)mark(c,'hero',X(G.hero.x),Y(G.hero.z),7.5*u)}
+const KEYS=[['hero','You'],['zombie','Zombies'],['nest','Zombie nest (gate)'],['boss','Boss'],['people','People to save'],['truck','Rescue truck'],['army','Your army'],['cage','Cage'],['reactor','Reactor']];
+function bigMap(){if(APP.mode!=='battle'||G.state!=='play'||APP.paused)return;APP.paused=true;const has={nest:G.d.type==='portals',cage:G.d.type==='rescue',reactor:G.d.type==='defend',boss:G.d.type==='boss'||G.d.type==='beasts'},ks=KEYS.filter(([k])=>has[k]!==false);
+ modal(`<h2>Map</h2><div class="bm"><canvas id="bigmap" aria-label="Map of the battlefield"></canvas><ul>${ks.map(([k,n])=>`<li><canvas data-k="${k}" width="52" height="52" aria-hidden="true"></canvas>${n}</li>`).join('')}</ul></div><div class="btns"><button class="go" data-m="resume">Back to the fight</button></div>`,'w');
+ drawMap($('#bigmap'));for(const c of document.querySelectorAll('.bm li canvas'))mark(c.getContext('2d'),c.dataset.k,26,26,c.dataset.k==='zombie'||c.dataset.k==='army'?9:16)}
 
 /* ----- input ----- */
 const keys={};let mouse=null;
 function bindInput(){
  const K={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'},P={Space:'dash',Digit1:'abil',KeyE:'abil',Digit2:'heal',Digit3:'horn',Digit4:'sword',Digit5:'astral',KeyV:'veh',KeyF:'veh',KeyQ:'order'};
- addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(APP.mode==='intro'&&!e.repeat&&/^(Escape|Space|Enter)$/.test(e.code)){e.preventDefault();endIntro();return}if(APP.mode==='battle'){if(K[e.code]){keys[K[e.code]]=1;if(!APP.paused)e.preventDefault()}if(P[e.code]&&!APP.paused){e.preventDefault();if(!e.repeat)press(P[e.code])}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(APP.paused){APP.paused=false;closeModal()}else pauseGame()}}});
+ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(APP.mode==='intro'&&!e.repeat&&/^(Escape|Space|Enter)$/.test(e.code)){e.preventDefault();endIntro();return}if(APP.mode==='battle'){if(K[e.code]){keys[K[e.code]]=1;if(!APP.paused)e.preventDefault()}if(P[e.code]&&!APP.paused){e.preventDefault();if(!e.repeat)press(P[e.code])}if(e.code==='KeyM'&&!e.repeat){if(!APP.paused)bigMap();else if($('#bigmap')&&!$('#modal').classList.contains('hide')){APP.paused=false;closeModal()}return}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(APP.paused){APP.paused=false;closeModal()}else pauseGame()}}});
  addEventListener('keyup',e=>{if(K[e.code])keys[K[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse=null});document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
  const cv=$('#cv');cv.addEventListener('pointerdown',e=>{audio();if(APP.mode!=='battle')return;if(e.pointerType==='mouse'){mouse={x:e.clientX,y:e.clientY}}else{document.body.classList.add('touch');if(!APP.stick){APP.stick={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}}}});
  addEventListener('pointermove',e=>{if(APP.stick&&e.pointerId===APP.stick.id){APP.stick.x=e.clientX;APP.stick.y=e.clientY}if(mouse&&e.pointerType==='mouse')mouse={x:e.clientX,y:e.clientY}});
  const up=e=>{if(APP.stick&&e.pointerId===APP.stick.id)APP.stick=null;if(e.pointerType==='mouse')mouse=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('contextmenu',e=>{if(APP.mode==='battle')e.preventDefault()});
  if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
  $('#bar').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-p]');if(b){e.preventDefault();audio();press(b.dataset.p)}});
- $('#pause').onclick=pauseGame;$('#gearbtn').onclick=()=>{audio();settings()};$('#fight').onclick=fight;
+ $('#pause').onclick=pauseGame;$('#mini').onclick=bigMap;$('#gearbtn').onclick=()=>{audio();settings()};$('#fight').onclick=fight;
  $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){audio();APP.tab=b.dataset.tab;sfx('click');hub()}};
  $('#body').onclick=e=>{const l=e.target.closest('[data-lv]'),a=e.target.closest('[data-a]');audio();if(l&&!l.disabled){APP.sel=+l.dataset.lv;sfx('click');hub(true)}else if(a&&!a.disabled)act(a.dataset.a)};
  $('#modal').onclick=e=>{const b=e.target.closest('[data-u]'),m=e.target.closest('[data-m]');if(b)takeLevelUp(b.dataset.u);if(!m)return;const k=m.dataset.m,S=APP.S,re=()=>APP.mode==='battle'?pauseGame():settings();sfx('click');
