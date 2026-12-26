@@ -4,7 +4,7 @@
   "description": "Pick a hero, build an army and save the world from the Zombie King.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#2b0f16",
   "theme_color": "#2b0f16",
   "icons": [

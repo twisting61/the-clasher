@@ -8,7 +8,7 @@ You can play the game here: [PLAY](https://twisting61.github.io/the-clasher/)
 
 The game works with no internet connection.
 
-- **On a computer:** download the whole folder and open `index.html` in a browser. There is nothing to install or build.
+- **On a computer:** press **Download** on the first screen of the game to get it as one file, `The-Clasher.html`. Put it on your desktop and double-click it to play.
 - **From a web link (GitHub Pages):** open the link once while online. The game saves itself on the device and works offline after that. On a phone, use "Add to Home Screen" to get it as an app.
 
 ## Easy and Hard
@@ -45,6 +45,7 @@ Choose the mode on the Levels screen before any battle. The numbers for each mod
 | `js/story.js` | The opening film: scenes, camera moves and captions |
 | `js/app.js` | Menus, controls, sound and saving |
 | `sw.js` | Saves the game on the device for offline play. If you add a file to the game, add it to the list in here |
+| `download/` | The whole game as one file. Made from the other files, so build it again after each change |
 | `lib/` | three.js r128, the 3D library (MIT license) |
 | `fonts/` | Teko and Barlow (SIL Open Font License) |
 
