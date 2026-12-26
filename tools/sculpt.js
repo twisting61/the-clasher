@@ -2,7 +2,7 @@
 const THREE=require('three');const{MeshoptSimplifier:MS}=require('meshoptimizer');
 MS.useExperimentalFeatures=true;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
-const MAT={skin:0,cloth:1,paint:2,steel:3,bone:4,fur:5,leather:6,stone:7,glow:8,hide:9,armor:10,glass:11,rift:12,rust:13,bark:14,ice:15,leaf:16};
+const MAT={skin:0,cloth:1,paint:2,steel:3,bone:4,fur:5,leather:6,stone:7,glow:8,hide:9,armor:10,glass:11,rift:12,rust:13,bark:14,ice:15,leaf:16,eye:17,camo:18,hair:19,human:20,dead:21,dirty:22};
 const TYPE={torso:0,leg:1,arm:2,swing:3,head:4,tail:5,held:6,wing:7,cloth:8,spin:9,wheel:10,rigid:11,rotor:13};
 /* ---- noise ---- */
 const hash=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647-1000003);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967295};
@@ -23,7 +23,7 @@ class Sculpt{
  chain(pts,r0,r1,o={}){for(let i=0;i<pts.length-1;i++){const n=pts.length-1;this.cap(pts[i],pts[i+1],r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,{k:.015,...o})}return this}
  d(x,y,z,near){let d=1e9,b=1e9,bi=-1;const P=near||this.p;for(let i=0;i<P.length;i++){const p=P[i];const e=p.f(x,y,z);if(p.o.sub){const k=p.k,h=cl(.5-.5*(d+e)/k);d=d*(1-h)-e*h+k*h*(1-h);if(-e>b-.004&&e<.004&&p.o.c)bi=i;continue}
    if(e<b){b=e;bi=i}const k=p.k;if(d>1e8)d=e;else{const h=cl(.5+.5*(d-e)/k);d=d*(1-h)+e*h-k*h*(1-h)}}
-  if(this.disp)d+=this.disp(x,y,z);this.hit=bi<0?null:P[bi];return d}
+  if(this.disp)d+=this.disp(x,y,z,bi<0?'':P[bi].o.m||'skin');this.hit=bi<0?null:P[bi];return d}
  mesh(cell,tris){
   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of this.p){if(p.o.sub)continue;for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p.bc[i]-p.br-cell*2);hi[i]=Math.max(hi[i],p.bc[i]+p.br+cell*2)}}
   const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/cell)+1),nx=n[0],ny=n[1],nz=n[2],F=new Float32Array(nx*ny*nz).fill(9);

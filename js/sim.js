@@ -7,7 +7,7 @@ const foeHealth=n=>Math.pow(1.18,n-1)*(1+Math.max(0,n-10)*.1);
 function startLevel(S,n){
  const d=LEVELS[n-1],h=HEROES[S.hero],g=S.gear;
  const md=MODES[S.mode];
- G={S,n,d,md,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],civs:[],evac:null,saved:0,died:0,people:0,obst:[],zones:[],bolts:[],
+ G={S,n,d,md,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],sea:!!BIOMES[d.biome].sea,tele:[],picks:[],objs:[],civs:[],evac:null,saved:0,died:0,people:0,obst:[],zones:[],bolts:[],
   kills:0,slain:0,cash:0,gems:0,cores:0,lost:0,boons:{},order:'follow',holdX:0,holdZ:0,
   spawnT:1.5,prog:0,phase:0,bosses:[],later:[],fallen:[],prizes:[],
   fh:foeHealth(n)*md.health,fd:md.damage*1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
@@ -22,10 +22,10 @@ function startLevel(S,n){
  for(let i=0;i<13;i++){const a=rs()*TAU,q=13+rs()*38,r=1.7+rs()*1.4;const x=Math.cos(a)*q,z=Math.sin(a)*q;
   if(G.obst.every(o=>hyp(o.x-x,o.z-z)>8))G.obst.push({x,z,r,s:rs(),a:rs()*TAU})}
  const clear=(x,z,q)=>{G.obst=G.obst.filter(o=>hyp(o.x-x,o.z-z)>q)};
- const ring=(c,q)=>[...Array(c)].map((_,i)=>{const a=i/c*TAU+.6;return[Math.sin(a)*q,Math.cos(a)*q]});
+ if(G.sea)G.obst=G.obst.filter(o=>o.z>shoreZ(o.x)+4);const ring=(c,q)=>[...Array(c)].map((_,i)=>{const a=i/c*TAU+.6;return[Math.sin(a)*q,Math.cos(a)*q]});
  if(d.type==='portals')ring(d.goal,34).forEach(([x,z])=>{clear(x,z,8);const hp=3000*G.fh*(1+n*.03);G.objs.push({k:'portal',foe:1,x,z,y:0,r:2.6,hp,max:hp,t:rnd(2)})});
  if(d.type==='defend'){clear(0,0,9);const hp=2100*Math.pow(1.16,n-1);G.objs.push({k:'reactor',x:0,z:0,y:0,r:2.6,hp,max:hp});G.hero.z=8}
- if(d.type==='rescue')ring(d.goal,33).forEach(([x,z])=>{clear(x,z,7);G.objs.push({k:'cage',x,z,y:0,r:1.8,p:0})});
+ if(d.type==='rescue')ring(d.goal,33).forEach(([x,z])=>{clear(x,z,7);if(G.sea)z=Math.max(z,shoreZ(x)+7);G.objs.push({k:'cage',x,z,y:0,r:1.8,p:0})});
  placePeople(n,clear,rs);
  let i=0;for(const[k,c]of Object.entries(S.army))for(let j=0;j<c;j++)addAlly(k,i++);
  if(S.beast&&S.beasts[S.beast]!==undefined)addBeast(S.beast);
@@ -33,7 +33,7 @@ function startLevel(S,n){
  return G}
 /* small groups hide around the field. Reach them, and they follow you to the truck. */
 function placePeople(n,clear,rs){const p=PEOPLE(n),ea=rs()*TAU;const ex=Math.cos(ea)*13,ez=Math.sin(ea)*13;G.evac={x:ex,z:ez,rot:ea+Math.PI/2};clear(ex,ez,8);
- for(let g=0;g<p.groups;g++){let x,z,t=0;do{const a=ea+(g+.5+rs()*.5)/p.groups*TAU,q=20+rs()*14;x=Math.cos(a)*q;z=Math.sin(a)*q}while(t++<20&&(G.obst.some(o=>hyp(o.x-x,o.z-z)<4)||G.objs.some(o=>hyp(o.x-x,o.z-z)<9)));
+ for(let g=0;g<p.groups;g++){let x,z,t=0;do{const a=ea+(g+.5+rs()*.5)/p.groups*TAU,q=20+rs()*14;x=Math.cos(a)*q;z=Math.sin(a)*q}while(t++<20&&(G.sea&&z<shoreZ(x)+5||G.obst.some(o=>hyp(o.x-x,o.z-z)<4)||G.objs.some(o=>hyp(o.x-x,o.z-z)<9)));
   for(let i=0;i<p.size;i++)addCiv(x+Math.cos(i*2.2)*1.3,z+Math.sin(i*2.2)*1.3,g)}
  G.people=G.civs.length+(G.d.type==='rescue'?G.d.goal*3:0)}
 function addCiv(x,z,g){const hp=62*Math.pow(1.13,G.n-1)*(G.S.mode==='easy'?2:1),k='civ_'+'abcd'[(G.civs.length+G.n)%4];const c={civ:1,k,g,x,z,y:0,r:.6,rot:rnd(TAU),hp,max:hp,st:'hide',ph:rnd(6),mv:0,i:G.civs.length,sp:rnd(9.6,10.8)};G.civs.push(c);return c}
@@ -100,7 +100,7 @@ function killFoe(f){
   if(Math.random()<.035)drop('hp',f.x,f.z);
   if(f.f.beast&&Math.random()<.55)drop('core',f.x,f.z)}
  if(f.f.ai==='bomb'&&!f.quiet)blast(f.x,f.z,3.4,f.dmg*2.2,1)}
-function drop(k,x,z){if(G.picks.length>220)return;const a=rnd(TAU),q=rnd(1,5);G.picks.push({k,x,z,y:.6,vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:rnd(5,9),t:0})}
+function drop(k,x,z){if(G.sea)z=Math.max(z,shoreZ(x)-.5);if(G.picks.length>220)return;const a=rnd(TAU),q=rnd(1,5);G.picks.push({k,x,z,y:.6,vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:rnd(5,9),t:0})}
 function hurtFriend(o,dmg,src={}){
  if(o.dead||G.state!=='play')return;
  for(const z of G.zones)if(z.k==='dome'&&hyp(o.x-z.x,o.z-z.z)<z.r)return;
@@ -232,8 +232,9 @@ function stepSword(dt){const s=G.sword,h=G.hero;s.t+=dt;const a=s.a+1.9-3.8*clam
  for(const f of G.foes)if(!f.dead&&!s.hit.has(f)){const d=hyp(f.x-h.x,f.z-h.z);if(d<26&&Math.abs(ang(Math.atan2(f.x-h.x,f.z-h.z)-a))<.45){s.hit.add(f);if(!f.boss)s.n+=f.f.mass*G.d.pack;hurtFoe(f,(f.boss?700:900)*heroMul(),{})}}
  for(const o of G.objs)if(o.foe&&!o.dead&&!s.hit.has(o)&&hyp(o.x-h.x,o.z-h.z)<26&&Math.abs(ang(Math.atan2(o.x-h.x,o.z-h.z)-a))<.45){s.hit.add(o);hurtFoe(o,700*heroMul())}
  if(s.t>=s.dur+.15){if(s.n)say(`Worldsplitter cut down ${s.n.toLocaleString('en-US')} zombies`,'good');G.sword=null}}
+const dry=(o,m)=>{if(G.sea&&!((o.y||0)>1.5)&&!o.fly){const s=shoreZ(o.x)-m;if(o.z<s)o.z=s}};
 const ang=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a};
-function bound(o,r){const d=hyp(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}
+function bound(o,r){dry(o,o.foe?7:1.2);const d=hyp(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}
  if((o.y||0)<1.5){for(const b of G.obst){const q=hyp(o.x-b.x,o.z-b.z),m=b.r+r*.7;if(q<m){const k=m/(q||.01);o.x=b.x+(o.x-b.x)*k;o.z=b.z+(o.z-b.z)*k}}
  for(const b of G.objs){if(b.dead||b===o||b.k==='cage')continue;const q=hyp(o.x-b.x,o.z-b.z),m=b.r+r*.7;if(q<m){const k=m/(q||.01);o.x=b.x+(o.x-b.x)*k;o.z=b.z+(o.z-b.z)*k}}}}
 
@@ -347,6 +348,7 @@ function director(dt){
  const gates=G.objs.filter(o=>o.k==='portal'&&!o.dead);let x,z,h=G.hero;
  if(gates.length&&Math.random()<.65){const g=pick(gates);x=g.x;z=g.z}
  else{let i=0;do{const a=rnd(TAU);x=h.x+Math.cos(a)*32;z=h.z+Math.sin(a)*32}while(hyp(x,z)>AR-1&&i++<30);if(hyp(x,z)>AR-1){const k=(AR-2)/hyp(x,z);x*=k;z*=k}}
+ if(G.sea&&Math.random()<.5){x=clamp(h.x+rnd(-22,22),-44,44);z=shoreZ(x)-7}
  for(let i=0;i<c;i++)spawnFoe(pickKind(d.mix),x+rnd(-4,4),z+rnd(-4,4))}
 function objective(dt){
  const d=G.d;
