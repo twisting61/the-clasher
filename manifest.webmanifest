@@ -1,7 +1,7 @@
 {
   "name": "The Clasher",
   "short_name": "The Clasher",
-  "description": "Pick a hero, build an army and stop the Demon King.",
+  "description": "Pick a hero, build an army and save the world from the Zombie King.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

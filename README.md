@@ -1,6 +1,6 @@
 # The Clasher
 
-A 3D browser game. Pick a hero, build an army, drive tanks and fly jets, and fight demons and beasts through 20 levels up to the Demon King.
+A 3D browser game. Pick a hero, build an army, drive tanks and fly jets, and fight zombies, rescue people and beat 20 levels up to the Zombie King.
 
 You can play the game here: [PLAY](https://twisting61.github.io/the-clasher/)
 
@@ -39,6 +39,7 @@ Choose the mode on the Levels screen before any battle. The numbers for each mod
 | `js/models-data.js` | The finished 3D models. Made by `tools/`, so don't edit it by hand |
 | `tools/` | The sculpting code for every model. Only needed to change a model: run `npm install three@0.128.0 meshoptimizer@0.22` and then `node tools/build-models.js` |
 | `js/render.js` | Land, light, glow, smoke, camera and effects |
+| `js/story.js` | The opening film: scenes, camera moves and captions |
 | `js/app.js` | Menus, controls, sound and saving |
 | `sw.js` | Saves the game on the device for offline play. If you add a file to the game, add it to the list in here |
 | `lib/` | three.js r128, the 3D library (MIT license) |

@@ -7,7 +7,7 @@ const foeHealth=n=>Math.pow(1.18,n-1)*(1+Math.max(0,n-10)*.1);
 function startLevel(S,n){
  const d=LEVELS[n-1],h=HEROES[S.hero],g=S.gear;
  const md=MODES[S.mode];
- G={S,n,d,md,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],obst:[],zones:[],bolts:[],
+ G={S,n,d,md,t:0,state:'play',end:0,ev:[],foes:[],allies:[],shots:[],tele:[],picks:[],objs:[],civs:[],evac:null,saved:0,died:0,people:0,obst:[],zones:[],bolts:[],
   kills:0,slain:0,cash:0,gems:0,cores:0,lost:0,boons:{},order:'follow',holdX:0,holdZ:0,
   spawnT:1.5,prog:0,phase:0,bosses:[],later:[],fallen:[],prizes:[],
   fh:foeHealth(n)*md.health,fd:md.damage*1.1*Math.pow(1.145,n-1)*(1+Math.max(0,n-12)*.05),
@@ -26,10 +26,22 @@ function startLevel(S,n){
  if(d.type==='portals')ring(d.goal,34).forEach(([x,z])=>{clear(x,z,8);const hp=3000*G.fh*(1+n*.03);G.objs.push({k:'portal',foe:1,x,z,y:0,r:2.6,hp,max:hp,t:rnd(2)})});
  if(d.type==='defend'){clear(0,0,9);const hp=2100*Math.pow(1.16,n-1);G.objs.push({k:'reactor',x:0,z:0,y:0,r:2.6,hp,max:hp});G.hero.z=8}
  if(d.type==='rescue')ring(d.goal,33).forEach(([x,z])=>{clear(x,z,7);G.objs.push({k:'cage',x,z,y:0,r:1.8,p:0})});
+ placePeople(n,clear,rs);
  let i=0;for(const[k,c]of Object.entries(S.army))for(let j=0;j<c;j++)addAlly(k,i++);
  if(S.beast&&S.beasts[S.beast]!==undefined)addBeast(S.beast);
  if(d.type==='boss')G.later.push({t:9,f:()=>d.boss.forEach((k,i)=>spawnBoss(k,i))});
  return G}
+/* small groups hide around the field. Reach them, and they follow you to the truck. */
+function placePeople(n,clear,rs){const p=PEOPLE(n),ea=rs()*TAU;const ex=Math.cos(ea)*13,ez=Math.sin(ea)*13;G.evac={x:ex,z:ez,rot:ea+Math.PI/2};clear(ex,ez,8);
+ for(let g=0;g<p.groups;g++){let x,z,t=0;do{const a=ea+(g+.5+rs()*.5)/p.groups*TAU,q=20+rs()*14;x=Math.cos(a)*q;z=Math.sin(a)*q}while(t++<20&&(G.obst.some(o=>hyp(o.x-x,o.z-z)<4)||G.objs.some(o=>hyp(o.x-x,o.z-z)<9)));
+  for(let i=0;i<p.size;i++)addCiv(x+Math.cos(i*2.2)*1.3,z+Math.sin(i*2.2)*1.3,g)}
+ G.people=G.civs.length+(G.d.type==='rescue'?G.d.goal*3:0)}
+function addCiv(x,z,g){const hp=62*Math.pow(1.13,G.n-1)*(G.S.mode==='easy'?2:1),k='civ_'+'abcd'[(G.civs.length+G.n)%4];const c={civ:1,k,g,x,z,y:0,r:.6,rot:rnd(TAU),hp,max:hp,st:'hide',ph:rnd(6),mv:0,i:G.civs.length,sp:rnd(9.6,10.8)};G.civs.push(c);return c}
+function stepCiv(c,dt){const h=G.hero,e=G.evac;if(c.fl>0)c.fl-=dt;if(c.st==='hide'){c.mv*=.8;c.rot+=ang(Math.atan2(h.x-c.x,h.z-c.z)-c.rot)*Math.min(1,4*dt);if(!h.dead&&h.y<2&&hyp(h.x-c.x,h.z-c.z)<6.5){for(const o of G.civs)if(o.g===c.g&&o.st==='hide')o.st='follow';ev('found',c.x,c.z);if(!G.told){G.told=1;say('They will follow you. Bring them to the truck.','good')}}return}
+ const near=hyp(e.x-c.x,e.z-c.z);if(c.st==='follow'&&near<12)c.st='board';if(c.st==='board'&&near<3.4){c.dead=c.safe=true;ev('saved',c.x,c.z);if(G.state!=='play')return;G.saved++;if(G.saved===G.people)say('Everyone is safe','good');return}
+ let gx,gz;if(c.st==='board'){gx=e.x;gz=e.z}else{const a=h.face+Math.PI+((c.i%5)-2)*.42,q=2.6+(c.i%3)*1.1;gx=h.x+Math.sin(a)*q;gz=h.z+Math.cos(a)*q}
+ for(const f of G.foes){const d=hyp(c.x-f.x,c.z-f.z);if(d<3.2&&!f.fly){gx+=(c.x-f.x)/(d||1)*2.4;gz+=(c.z-f.z)/(d||1)*2.4}}
+ const dx=gx-c.x,dz=gz-c.z,d=hyp(dx,dz);if(d>.7){const s=Math.min(c.sp*(d>9?1.35:1),d*4);c.x+=dx/d*s*dt;c.z+=dz/d*s*dt;c.mv+=(clamp(s/8,0,1)-c.mv)*.2;c.ph+=dt*13*c.mv;c.rot+=ang(Math.atan2(dx,dz)-c.rot)*Math.min(1,10*dt)}else c.mv*=.8;bound(c,c.r)}
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function addAlly(k,i,x,z,bonus){
@@ -45,12 +57,12 @@ function addBeast(k){
 
 function spawnFoe(k,x,z,o={}){
  const f=FOES[k],hp=f.hp*G.fh*(o.hp||1);
- const e={foe:1,k,f,x,z,y:f.fly||0,fly:f.fly,r:f.r*(o.size||1),rot:0,hp,max:hp,dmg:f.dmg*G.fd*(o.dmg||1),ph:rnd(6),cd:rnd(.5,2),tt:0,tg:null,fl:0,slow:0,scale:o.size||rnd(.92,1.12),sp:f.speed*rnd(.9,1.1),mv:0,wind:0,kx:0,kz:0,...o.x};
+ const e={foe:1,k,f,x,z,y:f.fly||0,fly:f.fly,r:f.r*(o.size||1),rot:0,hp,max:hp,dmg:f.dmg*G.fd*(o.dmg||1),ph:rnd(6),cd:rnd(.5,2),tt:0,tg:null,fl:0,slow:0,scale:o.size||rnd(.92,1.12),sp:f.speed*rnd(.9,1.1),mv:0,wind:0,look:Math.random()*4|0,bt:G.t,kx:0,kz:0,...o.x};
  G.foes.push(e);ev('spawn',x,z);return e}
 function spawnBoss(k,i){
  const d=G.d,a=i*2.1,x=Math.sin(a)*22,z=-Math.cos(a)*22;
  const tough=(1.7+Math.max(0,G.n-5)*.2)*(k==='king'?.86:1);
- const names=['General Rukh','General Selvane','General Dorn'];
+ const names=['Rukh','Selvane','Dorn'];
  const b=spawnFoe(k,x,z,{hp:(d.hpMul||1)*tough,size:d.size||1,x:{boss:1,name:d.boss.length>1?names[i]:d.bossName,tint:d.boss.length>1?['#d2602a','#a45ad0','#3f9f8f'][i]:d.tint,phase:0,cd:2.5,act:null}});
  G.bosses.push(b);ev('boss',x,z);if(!i)say(d.bossName,'boss');return b}
 function spawnAlpha(){
@@ -74,7 +86,7 @@ function hurtFoe(f,dmg,o={}){
  if(f.hp<=0)killFoe(f)}
 function killFoe(f){
  f.dead=true;
- if(f.k==='portal'){ev('boom',f.x,f.z,{r:7,big:1});G.prog++;say(G.prog>=G.d.goal?'All gates destroyed':`Gate destroyed, ${G.d.goal-G.prog} to go`);for(let i=0;i<8;i++)drop('cash',f.x,f.z);drop('gem',f.x,f.z);return}
+ if(f.k==='portal'){ev('boom',f.x,f.z,{r:7,big:1});G.prog++;say(G.prog>=G.d.goal?'All nests destroyed':`Nest destroyed, ${G.d.goal-G.prog} to go`);for(let i=0;i<8;i++)drop('cash',f.x,f.z);drop('gem',f.x,f.z);return}
  const m=f.f.mass*G.d.pack;G.kills++;G.slain+=m;
  const before=G.S.slain;G.S.slain+=m;
  for(const p of PRIZES)if(before<p.at&&G.S.slain>=p.at){G.prizes.push(p.id);if(p.id==='halo')G.hero.halo=true;if(G.cds[p.id]!==undefined)G.cds[p.id]=0;ev('prize',0,0,{p})}
@@ -92,6 +104,7 @@ function drop(k,x,z){if(G.picks.length>220)return;const a=rnd(TAU),q=rnd(1,5);G.
 function hurtFriend(o,dmg,src={}){
  if(o.dead||G.state!=='play')return;
  for(const z of G.zones)if(z.k==='dome'&&hyp(o.x-z.x,o.z-z.z)<z.r)return;
+ if(o.civ){o.hp-=dmg*.5;o.fl=.12;if(o.hp<=0){o.dead=true;G.died++;ev('civdown',o.x,o.z,{f:o});say('We lost someone','bad');G.later.push({t:1.7,f:()=>{const z=spawnFoe('imp',o.x,o.z);z.look='abcd'.indexOf(o.k[4]);ev('turned',o.x,o.z)}})}return}
  if(o.k==='reactor'){o.hp-=dmg*.55;o.fl=.12;if(o.hp<=0){o.dead=true;ev('boom',o.x,o.z,{r:12,big:1});lose('The reactor was destroyed')}return}
  if(o.hero){
   if(o.inv>0||o.astral>0)return;
@@ -107,7 +120,7 @@ function blast(x,z,r,dmg,quiet,hero){ // friendly explosion
  for(const o of G.objs)if(o.foe&&!o.dead&&hyp(o.x-x,o.z-z)<r+o.r)hurtFoe(o,dmg);
  ev('boom',x,z,{r})}
 function lose(why){if(G.state!=='play')return;G.state='lost';G.why=why;G.end=2.6;say(why,'bad')}
-function win(){if(G.state!=='play')return;G.state='won';G.end=3.4;G.hero.inv=99;say(G.n===20?'The earth is free':'Victory','win');
+function win(){if(G.state!=='play')return;G.state='won';G.end=3.4;for(const c of G.civs)if(c.st!=='hide'&&!c.dead){G.saved++;c.st='board'}G.hero.inv=99;say(G.n===20?'The earth is free':'Victory','win');
  for(const f of G.foes)if(!f.dead){f.quiet=1;f.dead=true;ev('die',f.x,f.z,{f})}G.tele=[];G.shots=G.shots.filter(s=>!s.foe)}
 
 /* ----- finding targets ----- */
@@ -118,6 +131,7 @@ function nearFoe(x,z,range,mode){let b=null,bd=1e9;
 function nearFriend(f){let b=null,bd=1e9;const c=(o,w)=>{if(o.dead||(o.fly&&!f.fly&&f.f.ai!=='range'&&f.f.ai!=='boss'))return;const d=hyp(o.x-f.x,o.z-f.z)*w;if(d<bd){bd=d;b=o}};
  const h=G.hero;if(!(h.astral>0))c({__proto__:h,fly:h.veh&&h.veh.d.fly},.85);if(b)b=h;
  for(const a of G.allies)c(a,a.k==='guard'?.55:a.beast?.8:1);
+ for(const o of G.civs)if(o.st!=='hide')c(o,.75);
  for(const o of G.objs)if(o.k==='reactor')c(o,.6);
  return b}
 function shoot(o,a,s){G.shots.push({x:o.x+Math.sin(a)*1.1,z:o.z+Math.cos(a)*1.1,y:(o.y||0)+1.3,vx:Math.sin(a)*s.v,vz:Math.cos(a)*s.v,life:s.range/s.v,r:s.r||.35,...s,a})}
@@ -139,7 +153,7 @@ function usePower(k){
   if(t==='bastion'){G.zones.push({k:'dome',x:h.x,z:h.z,r:8.5,t:6})}
   if(t==='nyra'){for(let i=0;i<30;i++)G.later.push({t:i*.07,f:()=>{const l=G.foes.filter(f=>!f.dead&&hyp(f.x-h.x,f.z-h.z)<32);if(l.length){const f=pick(l);G.bolts.push({x1:f.x+rnd(-3,3),z1:f.z,y1:26,x2:f.x,z2:f.z,y2:0,t:.2,c:'#9fe8ff'});blast(f.x,f.z,3,85*m,0,1)}}})}
  }
- if(k==='heal'){h.hp=Math.min(h.max,h.hp+h.max*.45);if(h.veh)h.veh.hp=Math.min(h.veh.max,h.veh.hp+h.veh.max*.3);for(const a of G.allies)a.hp=Math.min(a.max,a.hp+a.max*.6);
+ if(k==='heal'){for(const c of G.civs)c.hp=c.max;h.hp=Math.min(h.max,h.hp+h.max*.45);if(h.veh)h.veh.hp=Math.min(h.veh.max,h.veh.hp+h.veh.max*.3);for(const a of G.allies)a.hp=Math.min(a.max,a.hp+a.max*.6);
   for(const f of G.fallen.splice(0,4)){f.dead=false;f.hp=f.max*.7;f.x=h.x+rnd(-3,3);f.z=h.z+rnd(-3,3);G.allies.push(f);G.lost--}ev('healall',h.x,h.z)}
  if(k==='horn'){h.horn=8;ev('horn',h.x,h.z)}
  if(k==='sword'){const c=crowd(24),a=Math.atan2(c.x-h.x,c.z-h.z);h.rot=a;G.sword={t:0,a,dur:.55,hit:new Set(),n:0};ev('sword',h.x,h.z,{a})}
@@ -162,6 +176,8 @@ function step(dt){
  if(G.sword)stepSword(dt);
  if(G.state==='play'){director(dt);objective(dt)}
  for(const a of G.allies)stepAlly(a,dt);
+ for(const c of G.civs)if(!c.dead)stepCiv(c,dt);
+ G.civs=G.civs.filter(c=>!c.dead);
  for(const f of G.foes)stepFoe(f,dt);
  separate();stepShots(dt);stepTele(dt);stepPicks(dt);
  for(const z of G.zones)z.t-=dt;G.zones=G.zones.filter(z=>z.t>0);
@@ -215,7 +231,7 @@ function stepHero(h,dt){
 function stepSword(dt){const s=G.sword,h=G.hero;s.t+=dt;const a=s.a+1.9-3.8*clamp(s.t/s.dur,0,1);s.cur=a;
  for(const f of G.foes)if(!f.dead&&!s.hit.has(f)){const d=hyp(f.x-h.x,f.z-h.z);if(d<26&&Math.abs(ang(Math.atan2(f.x-h.x,f.z-h.z)-a))<.45){s.hit.add(f);if(!f.boss)s.n+=f.f.mass*G.d.pack;hurtFoe(f,(f.boss?700:900)*heroMul(),{})}}
  for(const o of G.objs)if(o.foe&&!o.dead&&!s.hit.has(o)&&hyp(o.x-h.x,o.z-h.z)<26&&Math.abs(ang(Math.atan2(o.x-h.x,o.z-h.z)-a))<.45){s.hit.add(o);hurtFoe(o,700*heroMul())}
- if(s.t>=s.dur+.15){if(s.n)say(`Worldsplitter cut down ${s.n.toLocaleString('en-US')} demons`,'good');G.sword=null}}
+ if(s.t>=s.dur+.15){if(s.n)say(`Worldsplitter cut down ${s.n.toLocaleString('en-US')} zombies`,'good');G.sword=null}}
 const ang=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a};
 function bound(o,r){const d=hyp(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}
  if((o.y||0)<1.5){for(const b of G.obst){const q=hyp(o.x-b.x,o.z-b.z),m=b.r+r*.7;if(q<m){const k=m/(q||.01);o.x=b.x+(o.x-b.x)*k;o.z=b.z+(o.z-b.z)*k}}
@@ -261,7 +277,7 @@ function stepFoe(f,dt){
   if(f.cd<=0&&gap<range){f.at=.3;
    if(f.f.ai==='shaman'){f.cd=4;let n=0;for(const g of G.foes)if(g!==f&&!g.dead&&!g.boss&&hyp(g.x-f.x,g.z-f.z)<10){g.hp=Math.min(g.max,g.hp+g.max*.35);g.ward=2.5;n++}ev('ward',f.x,f.z,{r:10})}
    else if(f.k==='drake'){f.cd=2.6;for(let j=-1;j<=1;j++)shoot({x:f.x,z:f.z,y:1},want+j*.22,{v:15,range:22,dmg:f.dmg,k:'fire',foe:1,c:'#6fb2ff',r:.6,air:1})}
-   else{f.cd=rnd(2,3);shoot(f,want,{v:14,range:22,dmg:f.dmg,k:'fire',foe:1,c:'#d66bff',r:.5,air:1})}}}
+   else{f.cd=rnd(2,3);shoot(f,want,{v:14,range:22,dmg:f.dmg,k:'fire',foe:1,c:'#a8f03a',r:.5,air:1})}}}
  else if(f.f.ai==='melee'){if(gap<.7){go=0;if(f.cd<=0){f.cd=.95;f.at=.25;hurtFriend(t,f.dmg,{air:!!f.fly})}}}
  else if(f.f.ai==='bomb'){if(gap<1.6){f.wind=.45;f.fl=.45;f.do=()=>{f.quiet=1;f.dead=true;ev('boom',f.x,f.z,{r:4,foe:1});friendsIn(f.x,f.z,4,o=>hurtFriend(o,f.dmg));ev('die',f.x,f.z,{f});G.kills++}}}
  else if(f.f.ai==='brute'){if(gap<2.4){go=0;if(f.cd<=0){f.cd=2.6;f.wind=.75;const x=f.x+Math.sin(want)*2.6,z=f.z+Math.cos(want)*2.6;G.tele.push({s:'c',x,z,r:3.6,t:0,dur:.75,dmg:f.dmg,own:f});f.do=()=>{f.at=.3}}}}
@@ -269,7 +285,7 @@ function stepFoe(f,dt){
  if(f.at>0)f.at-=dt;
  if(go){f.x+=dx/d*sp*go*dt;f.z+=dz/d*sp*go*dt;f.ph+=dt*sp*1.5;f.mv+=(1-f.mv)*.2}else f.mv*=.85;
  bound(f,f.r*.6)}
-function friendsIn(x,z,r,fn){const c=o=>{if(!o.dead&&hyp(o.x-x,o.z-z)<r+o.r*.6)fn(o)};c(G.hero);G.allies.slice().forEach(c);G.objs.forEach(o=>{if(o.k==='reactor')c(o)})}
+function friendsIn(x,z,r,fn){const c=o=>{if(!o.dead&&hyp(o.x-x,o.z-z)<r+o.r*.6)fn(o)};c(G.hero);G.allies.slice().forEach(c);G.civs.forEach(o=>{if(o.st!=='hide')c(o)});G.objs.forEach(o=>{if(o.k==='reactor')c(o)})}
 
 const PATTERNS={ogre:['slam','charge','rocks','slam','summon'],witch:['meteor','ring','beam','meteor','summon'],king:['slam','ring','charge','meteor','beam','summon'],wolf:['charge','slam','charge','summon'],rhino:['charge','slam','charge','rocks'],drake:['fan','meteor','charge','ring']};
 function stepBoss(b,t,dt){
@@ -290,7 +306,7 @@ function stepBoss(b,t,dt){
  if(p==='meteor'||p==='rocks'){b.wind=.4;const n=(p==='rocks'?5:8)+ph*3;b.do=()=>{for(let i=0;i<n;i++)G.later.push({t:i*.16,f:()=>{const o=near();G.tele.push({s:'c',x:o.x+rnd(-4,4),z:o.z+rnd(-4,4),r:3.7,t:0,dur:1.05,dmg:D*.9,sky:1,slow:b.k==='witch'})}})}}
  if(p==='beam'){b.wind=.95*q;const c=1+ph;for(let i=0;i<c;i++)G.tele.push({s:'l',x:b.x,z:b.z,a:a+(i-(c-1)/2)*.5,len:44,w:3.4,t:0,dur:b.wind,dmg:D*1.2,beam:1,own:b})}
  if(p==='summon'){b.wind=.5;b.do=()=>{const k=b.f.beast?'wolf':pick(['imp','imp','wing']);for(let i=0;i<4+ph*2;i++){const q=rnd(TAU);spawnFoe(k,b.x+Math.cos(q)*6,b.z+Math.sin(q)*6)}}}}
-function radial(b,n,o=0){for(let i=0;i<n;i++)shoot({x:b.x,z:b.z,y:.6},i/n*TAU+o,{v:13,range:36,dmg:b.dmg*.6,k:'fire',foe:1,c:b.k==='witch'?'#8fe0ff':'#ff7a3c',r:.65,air:1,slow:b.k==='witch'});ev('shotBig',b.x,b.z)}
+function radial(b,n,o=0){for(let i=0;i<n;i++)shoot({x:b.x,z:b.z,y:.6},i/n*TAU+o,{v:13,range:36,dmg:b.dmg*.6,k:'fire',foe:1,c:b.k==='witch'?'#8fe0ff':'#a8f03a',r:.65,air:1,slow:b.k==='witch'});ev('shotBig',b.x,b.z)}
 
 function separate(){const l=G.foes,n=l.length;
  for(let i=0;i<n;i++){const a=l[i];for(let j=i+1;j<n;j++){const b=l[j];if(!a.fly!==!b.fly)continue;const dx=b.x-a.x,dz=b.z-a.z,m=(a.r+b.r)*.92;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=hyp(dx,dz)||.01;if(d<m){const p=(m-d)/d*.5,wa=a.boss?0:b.boss?2:1,wb=b.boss?0:a.boss?2:1;a.x-=dx*p*wa;a.z-=dz*p*wa;b.x+=dx*p*wb;b.z+=dz*p*wb}}}
@@ -300,7 +316,7 @@ function stepShots(dt){
  for(const s of G.shots){s.life-=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.life<=0||hyp(s.x,s.z)>AR+6){if(s.splash&&!s.foe)blast(s.x,s.z,s.splash,s.dmg,0,s.hero);s.dead=1;continue}
   if(s.k!=='fire'&&s.y<2.2||s.foe){let w=0;for(const b of G.obst)if(hyp(b.x-s.x,b.z-s.z)<b.r*.8){w=1;break}if(w&&s.hero!==1){s.dead=1;ev('spark',s.x,s.z);continue}}
   if(s.foe){const hit=o=>!o.dead&&!s.dead&&hyp(o.x-s.x,o.z-s.z)<o.r+s.r;const h=G.hero;
-   if(hit(h)&&!(h.dash>0)){s.dead=1;hurtFriend(h,s.dmg,s)}for(const a of G.allies)if(hit(a)){s.dead=1;hurtFriend(a,s.dmg,s)}for(const o of G.objs)if(o.k==='reactor'&&hit(o)){s.dead=1;hurtFriend(o,s.dmg,s)}continue}
+   if(hit(h)&&!(h.dash>0)){s.dead=1;hurtFriend(h,s.dmg,s)}for(const a of G.allies)if(hit(a)){s.dead=1;hurtFriend(a,s.dmg,s)}for(const a of G.civs)if(a.st!=='hide'&&hit(a)){s.dead=1;hurtFriend(a,s.dmg,s)}for(const o of G.objs)if(o.k==='reactor'&&hit(o)){s.dead=1;hurtFriend(o,s.dmg,s)}continue}
   for(const f of[G.foes,G.objs])for(const e of f){if(!e.foe||e.dead||s.dead||(s.hit&&s.hit.has(e)))continue;
    if(hyp(e.x-s.x,e.z-s.z)<e.r+s.r+.15){if(s.splash){s.dead=1;blast(s.x,s.z,s.splash,s.dmg,0,s.hero);break}
     const l=hyp(s.vx,s.vz);hurtFoe(e,s.dmg,{hero:s.hero,kb:s.kb||2,dx:s.vx/l,dz:s.vz/l});ev('spark',s.x,s.z,{c:s.c});if(s.pierce){s.pierce--;(s.hit=s.hit||new Set()).add(e)}else{s.dead=1;break}}}}
@@ -308,7 +324,7 @@ function stepShots(dt){
 function stepTele(dt){for(const q of G.tele){q.t+=dt;if(q.own&&q.own.dead){q.dead=1;continue}if(q.t<q.dur)continue;q.dead=1;
   if(q.good){blast(q.x,q.z,q.r,q.dmg,0,1);continue}
   if(q.s==='c'){ev('boom',q.x,q.z,{r:q.r,foe:1});friendsIn(q.x,q.z,q.r-.4,o=>hurtFriend(o,q.dmg,{air:q.sky||(q.own&&q.own.boss),slow:q.slow}))}
-  else if(q.dmg){if(q.beam)G.bolts.push({x1:q.x,z1:q.z,y1:1.5,x2:q.x+Math.sin(q.a)*q.len,z2:q.z+Math.cos(q.a)*q.len,y2:1.5,t:.35,c:q.own.k==='witch'?'#8fe0ff':'#ff5a3c',w:9});ev('beam',q.x,q.z);
+  else if(q.dmg){if(q.beam)G.bolts.push({x1:q.x,z1:q.z,y1:1.5,x2:q.x+Math.sin(q.a)*q.len,z2:q.z+Math.cos(q.a)*q.len,y2:1.5,t:.35,c:q.own.k==='witch'?'#8fe0ff':'#b8ff4a',w:9});ev('beam',q.x,q.z);
    const c=o=>{const dx=o.x-q.x,dz=o.z-q.z,f=dx*Math.sin(q.a)+dz*Math.cos(q.a),s=Math.abs(dx*Math.cos(q.a)-dz*Math.sin(q.a));if(!o.dead&&f>0&&f<q.len&&s<q.w/2+o.r*.4)hurtFriend(o,q.dmg,{air:1})};c(G.hero);G.allies.slice().forEach(c)}}
  G.tele=G.tele.filter(q=>!q.dead)}
 function stepPicks(dt){const h=G.hero,mag=7.5;const val=3.4*Math.pow(1.175,G.n-1);
@@ -337,7 +353,7 @@ function objective(dt){
  if(d.type==='kill'&&G.prog>=d.goal)win();
  if(d.type==='survive'||d.type==='defend'){G.prog=G.t;if(G.t>=d.goal)win()}
  if(d.type==='portals'&&G.prog>=d.goal)win();
- if(d.type==='rescue'){for(const o of G.objs)if(!o.dead){if(hyp(o.x-G.hero.x,o.z-G.hero.z)<5&&!(G.hero.veh&&G.hero.veh.d.fly)){o.p+=dt/G.md.cage;o.on=1;if(o.p>=1){o.dead=true;G.prog++;ev('free',o.x,o.z);say(G.prog>=d.goal?'Everyone is free':`Soldiers freed, ${d.goal-G.prog} cages left`,'good');for(const k of['rifle','guard',G.n>10?'rocket':'rifle']){const a=addAlly(k,G.allies.length,o.x+rnd(-1,1),o.z+rnd(-1,1));a.guest=1}}}else{o.on=0;o.p=Math.max(0,o.p-dt/16)}}if(G.prog>=d.goal)win()}
+ if(d.type==='rescue'){for(const o of G.objs)if(!o.dead){if(hyp(o.x-G.hero.x,o.z-G.hero.z)<5&&!(G.hero.veh&&G.hero.veh.d.fly)){o.p+=dt/G.md.cage;o.on=1;if(o.p>=1){o.dead=true;G.prog++;ev('free',o.x,o.z);say(G.prog>=d.goal?'Every cage is open':`Cage open, ${d.goal-G.prog} left`,'good');for(let i=0;i<3;i++)addCiv(o.x+Math.cos(i*2.1),o.z+Math.sin(i*2.1),99+G.prog).st='follow';const a=addAlly('rifle',G.allies.length,o.x+rnd(-1,1),o.z+rnd(-1,1));a.guest=1}}else{o.on=0;o.p=Math.max(0,o.p-dt/16)}}if(G.prog>=d.goal)win()}
  if(d.type==='beasts'){if(G.phase===0&&G.prog>=d.goal){G.phase=1;G.later.push({t:1.5,f:spawnAlpha})}if(G.bosses.length&&G.bosses.every(b=>b.dead))win()}
  if(d.type==='boss'&&G.bosses.length&&G.bosses.every(b=>b.dead))win()}
 
@@ -345,11 +361,12 @@ function objective(dt){
 function settle(){
  const S=G.S,n=G.n,won=G.state==='won',r={won,n,why:G.why,cash:0,gems:0,cores:G.cores,kills:G.kills,slain:G.slain,lost:G.lost,time:G.t,stars:0,prizes:G.prizes,beast:null,astral:false};
  let cash=Math.round(G.cash*G.md.pay);
- if(won){const h=G.hero,total=armyCount(S)||1;r.checks=[['Level cleared',true],['Finish with half your health',h.hp/h.max>=.5],['Lose no more than a third of your army',G.lost<=total/3]];
+ if(won){const h=G.hero;r.checks=[['Level cleared',true],['Finish with half your health',h.hp/h.max>=.5],['Save at least half of the people',G.saved>=G.people/2]];
   r.stars=r.checks.filter(c=>c[1]).length;const old=S.stars[n]||0;const first=n>S.cleared;
   cash+=Math.round(levelPay(n)*(first?1:.4)*G.md.pay);r.gems=G.gems+Math.max(0,r.stars-old)*3+(first?2:0);S.stars[n]=Math.max(old,r.stars);
   if(first)S.cleared=n;if(n===20)S.won=true;
-  const b=G.d.beast;if(b&&S.beasts[b]===undefined){S.beasts[b]=0;S.beast=b;r.beast=b}
+  const b=G.d.beast;r.saved=G.saved;r.people=G.people;r.bonus=Math.round(levelPay(n)*.06*G.saved*G.md.pay);cash+=r.bonus;S.saved+=G.saved;if(G.saved===G.people)r.gems+=2;
+  if(b&&S.beasts[b]===undefined){S.beasts[b]=0;S.beast=b;r.beast=b}
   if(G.d.astral&&!S.astral){S.astral=true;r.astral=true}
  }else{cash=Math.round(cash*.7);r.gems=G.gems}
  r.cash=cash;S.cash+=cash;S.gems+=r.gems;S.cores+=G.cores;return r}

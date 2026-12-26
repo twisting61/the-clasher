@@ -62,7 +62,7 @@ vec3 bumpN(vec3 N,float h,float a){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPo
    .replace('#include <emissivemap_fragment>',`float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.5);totalEmissiveRadiance+=uRim*rim*.22*vK.y*(vColor+.05)+vec3(1.,.55,.4)*vK.z*.5;
    if(vI>11.5&&vI<12.5){float a=atan(vO.z+vO.y*.0+.001,vO.x);vec3 q=vec3(vO.xy*1.6,vO.z*1.6);float sw=n3(q*1.4+vec3(uT*.7,-uT*.9,uT*.4)),s2=n3(q*3.4-vec3(uT*1.1,uT*.6,0.));totalEmissiveRadiance+=vColor*vK.x*(.25+3.2*pow(sw*.6+s2*.4,2.2)*1.6);diffuseColor.rgb*=.15;}
    else totalEmissiveRadiance+=vColor*vK.x*1.5;
-   if(vI>8.5&&vI<9.5){float r=abs(n3(vO*4.2)-.5)+abs(n3(vO*8.1+5.)-.5)*.35;float v=smoothstep(.075,.0,r)*smoothstep(.35,.7,n3(vO*1.7+9.));totalEmissiveRadiance+=vec3(1.,.2,.03)*v*(1.1+.7*sin(uT*2.4+vO.y*5.));}`)};
+   if(vI>8.5&&vI<9.5){float r=abs(n3(vO*4.2)-.5)+abs(n3(vO*8.1+5.)-.5)*.35;float v=smoothstep(.075,.0,r)*smoothstep(.35,.7,n3(vO*1.7+9.));totalEmissiveRadiance+=vec3(.28,.85,.05)*v*(1.1+.7*sin(uT*2.4+vO.y*5.));}`)};
  return m}
 /* shadows must move with the body */
 function shadowMat(){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=RIG+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vec3 rn=vec3(0.,1.,0.);rig(transformed,rn);')};return m}
