@@ -183,7 +183,7 @@ function readInput(){const i=G.inp;let x=(keys.r?1:0)-(keys.l?1:0),z=(keys.d?1:0
 
 /* ----- main loop ----- */
 let ov,ovx,prev=0,acc=0,slow=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-prev)/1000||.016);prev=now;tick(dt)}
+function frame(now){if(APP.gone)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-prev)/1000||.016);prev=now;tick(dt)}
 function tick(dt){
  size();uT.value+=dt;music();if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.add('hide');
  if(APP.mode==='battle'||APP.mode==='results'){const run=APP.mode==='battle'&&!APP.paused;
@@ -193,10 +193,16 @@ function tick(dt){
  else{drawCamp(dt,APP.mode==='title');ovx.clearRect(0,0,ov.width,ov.height)}
  /* drop to lighter drawing if the device struggles */
  if(dt>.034)slow++;else slow=Math.max(0,slow-2);if(slow>70){slow=0;if(!APP.S.low){APP.S.low=true;setQuality(true)}else if(!tiny){tiny=true;setQuality(true)}}}
-async function boot(d){
- $('#start').disabled=true;$('#story').classList.add('hide');try{await loadModels()}catch(e){$('#title p').textContent='The 3D models could not be opened. Please update your browser and try again.';$('#start').classList.add('hide');return}
+const trouble=(t,b)=>{const s=$('#start');for(const q of['#hub','#hud','#cut','#modal'])if($(q))$(q).classList.add('hide');$('#title').classList.remove('hide');$('#title').classList.add('still');$('#title p').textContent=t;$('#story').classList.add('hide');s.classList.toggle('hide',!b);if(b){s.disabled=false;s.textContent=b;s.onclick=e=>{e.stopImmediatePropagation();location.reload()}}};
+/* old and new files got mixed on this device: throw the saved copy away and load the game fresh, once */
+async function fresh(){try{if(sessionStorage.getItem('clasher-fresh'))return false;sessionStorage.setItem('clasher-fresh','1');if(!('caches'in window)||!/^https?:$/.test(location.protocol)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return false;for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())if(k.startsWith('the-clasher-'))await caches.delete(k);location.reload();return true}catch(e){return false}}
+/* the device dropped the 3D drawing (often low memory): save, go to light graphics, offer a reload */
+function lost(e){e.preventDefault();APP.gone=true;APP.S.low=true;APP.S.qset=true;save();trouble('Your device stopped drawing the pictures, usually because it is low on memory. Your progress is saved. Close other apps or tabs, then load the game again.','Load again')}
+async function boot(d){try{await start(d)}catch(e){console.error(e);if(await fresh())return;trouble('The game could not draw its pictures on this device. Load it again, or update your browser. ('+String(e&&e.message||e).slice(0,90)+')','Load again')}}
+async function start(d){
+ $('#start').disabled=true;$('#story').classList.add('hide');if(!window.DecompressionStream)throw Error('this browser is too old');await loadModels();
  APP.S=fix(load()||(d&&d.save));ov=$('#ov');ovx=ov.getContext('2d');$('#gearbtn').innerHTML=ic('cog');$('#pause').innerHTML=ic('pause');
  if(!APP.S.qset&&matchMedia('(pointer:coarse)').matches)APP.S.low=true;try{initRender($('#cv'),APP.S.low)}catch(e){$('#title p').textContent='This game needs 3D graphics (WebGL), and this browser has them turned off. Try another browser or device.';$('#start').classList.add('hide');return}
- makeThumbs();bindInput();$('#start').disabled=false;$('#story').classList.remove('hide');$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Play';requestAnimationFrame(frame)}
+ if(!MODELS.sail||!MODELS.palm2)throw Error('some game files are old');$('#cv').addEventListener('webglcontextlost',lost);makeThumbs();bindInput();$('#start').disabled=false;$('#story').classList.remove('hide');$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Play';tick(.016);const bad=(R.info.programs||[]).find(p=>p.diagnostics&&!p.diagnostics.runnable);if(bad)throw Error('graphics: '+(bad.diagnostics.programLog||'shader'));if(R.getContext().isContextLost())return;$('#title').classList.remove('still');try{sessionStorage.removeItem('clasher-fresh')}catch(e){}requestAnimationFrame(frame)}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save:APP.S}));
  if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{})}
