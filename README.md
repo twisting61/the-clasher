@@ -43,6 +43,7 @@ Choose the mode on the Levels screen before any battle. The numbers for each mod
 | `tools/` | The sculpting code for every model. Only needed to change a model: run `npm install three@0.128.0 meshoptimizer@0.22` and then `node tools/build-models.js` |
 | `js/render.js` | Land, light, glow, smoke, camera and effects |
 | `js/story.js` | The opening film: scenes, camera moves and captions |
+| `js/film-sound.js` | Music and voices for the film. Made by `tools/film-voice.py` (Kokoro voices) and `tools/film-score.py` (the music, written in code) |
 | `js/app.js` | Menus, controls, sound and saving |
 | `sw.js` | Saves the game on the device for offline play. If you add a file to the game, add it to the list in here |
 | `download/` | The whole game as one file. Made from the other files, so build it again after each change |

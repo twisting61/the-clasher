@@ -1,9 +1,9 @@
 /* Keeps a copy of the whole game on the device, so it opens with no internet.
    Change CACHE on every release: that is what makes devices download the new version. */
-const CACHE = 'the-clasher-v12';
+const CACHE = 'the-clasher-v13';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'lib/three.min.js',
-  'js/data.js', 'js/sim.js', 'js/models-data.js', 'js/models.js', 'js/render.js', 'js/story.js', 'js/app.js',
+  'js/data.js', 'js/sim.js', 'js/models-data.js', 'js/models.js', 'js/render.js', 'js/film-sound.js', 'js/story.js', 'js/app.js',
   'fonts/fonts.css', 'fonts/teko-500.woff2', 'fonts/teko-600.woff2', 'fonts/teko-700.woff2',
   'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/title.jpg'
