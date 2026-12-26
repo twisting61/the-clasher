@@ -197,6 +197,6 @@ async function boot(d){
  $('#start').disabled=true;$('#story').classList.add('hide');try{await loadModels()}catch(e){$('#title p').textContent='The 3D models could not be opened. Please update your browser and try again.';$('#start').classList.add('hide');return}
  APP.S=fix(load()||(d&&d.save));ov=$('#ov');ovx=ov.getContext('2d');$('#gearbtn').innerHTML=ic('cog');$('#pause').innerHTML=ic('pause');
  if(!APP.S.qset&&matchMedia('(pointer:coarse)').matches)APP.S.low=true;try{initRender($('#cv'),APP.S.low)}catch(e){$('#title p').textContent='This game needs 3D graphics (WebGL), and this browser has them turned off. Try another browser or device.';$('#start').classList.add('hide');return}
- makeThumbs();bindInput();$('#start').disabled=false;$('#story').classList.remove('hide');$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Start the war';requestAnimationFrame(frame)}
+ makeThumbs();bindInput();$('#start').disabled=false;$('#story').classList.remove('hide');$('#start').textContent=APP.S.cleared?`Continue at level ${Math.min(20,APP.S.cleared+1)}`:'Play';requestAnimationFrame(frame)}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save:APP.S}));
  if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{})}

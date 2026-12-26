@@ -102,6 +102,8 @@ BIOMES.works={...BIOMES.city,a:'#66625a',b:'#48463f',c:'#77705f',sky:'#c6bfae',t
 const PAINTS=['#d8dade','#1c1f24','#8c9298','#8a1f1c','#1f3f6a','#c9a227','#3a5a46','#5a3a2c'];
 /* the beach: open sea to the north */
 BIOMES.coast={a:'#94805d',b:'#7f6b4a',c:'#a5916c',sky:'#cfe0e6',top:'#3a80bc',sun:'#fff2da',amb:'#90a0a0',props:['palm','palm','rock','boat'],sea:1};
+/* the calm evening beach behind the title */
+BIOMES.sunset={...BIOMES.coast,a:'#b08c62',b:'#94714c',c:'#c09a6c',sky:'#f7b27c',top:'#4f6fae',sun:'#ffc27c',amb:'#a88a90',props:['palm','palm','rock'],dusk:1};
 /* where the sand meets the water, for each x */
 const shoreZ=x=>-29+3*Math.sin(x*.07)+1.5*Math.sin(x*.17+1),seaY=(x,z)=>{const d=shoreZ(x)-z;return d>0?-Math.min(6,d*.11):0};
 BIOMES.peace={town:1,a:'#6f7560',b:'#56604a',c:'#8a846e',sky:'#c9dbe6',top:'#3f78b8',sun:'#fff3d8',amb:'#8a9298',props:['tree','tree','tree']};

@@ -1,6 +1,6 @@
 /* Keeps a copy of the whole game on the device, so it opens with no internet.
    When the device is online, each file is refreshed quietly for the next visit. */
-const CACHE = 'the-clasher-v9';
+const CACHE = 'the-clasher-v10';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'lib/three.min.js',
   'js/data.js', 'js/sim.js', 'js/models-data.js', 'js/models.js', 'js/render.js', 'js/story.js', 'js/app.js',
