@@ -252,13 +252,13 @@ let camp={a:0};
 function drawCamp(dt,title){
  const S=APP.S,T=uT.value,n=title?20:Math.min(20,S.cleared+1);world(n,title?'title':'camp');skyDome.visible=true;
  const wide=W>820,tab=APP.tab;let tx=0,ty=1.9,tz=0,cx=2.6,cy=2.3,cz=9.2;
- if(title){tx=0;ty=5.6;tz=-8;cx=1;cy=1.7;cz=wide?13.5:19}
+ if(title){tx=0;ty=5.6;tz=-8;cx=1;cy=1.7;cz=wide?13.5:21}
  else if(tab==='vehicle'){const m=S.vehicle==='mech';tx=6.4;ty=m?2.6:1.5;tz=-3;cx=9;cy=m?4.2:3.6;cz=m?12.5:9.5}
  else if(tab==='army'){tx=0;ty=1.2;tz=-6;cx=1;cy=7.4;cz=10}
  else if(tab==='beast'){tx=-5.6;ty=1.5;tz=-1.6;cx=-7;cy=3;cz=8.6}
  else if(tab==='map'){tx=0;ty=2.8;tz=-6;cx=3;cy=3.2;cz=15}
  const k=camp.on?Math.min(1,4*dt):1;camp.on=1;for(const[a,b]of Object.entries({tx,ty,tz,cx,cy,cz}))camp[a]=(camp[a]??b)+(b-(camp[a]??b))*k;
- cam.fov=36;cam.aspect=W/H;if(title)wide?cam.setViewOffset(W,H,-W*.19,0,W,H):cam.setViewOffset(W,H,0,H*.17,W,H);else if(wide)cam.setViewOffset(W,H,Math.min(230,W*.2),0,W,H);else cam.setViewOffset(W,H,0,H*.3,W,H);
+ cam.fov=36;cam.aspect=W/H;if(title)wide?cam.setViewOffset(W,H,-W*.19,0,W,H):cam.setViewOffset(W,H,0,H*.1,W,H);else if(wide)cam.setViewOffset(W,H,Math.min(230,W*.2),0,W,H);else cam.setViewOffset(W,H,0,H*.3,W,H);
  const pz=wide?1:1.45;cam.position.set(camp.cx+Math.sin(T*.25)*.35,camp.cy,camp.tz+(camp.cz-camp.tz)*(title?1:pz));cam.lookAt(camp.tx,camp.ty,camp.tz);cam.updateProjectionMatrix();cam.updateMatrixWorld();
  sun.position.set(-20,26,22);sun.target.position.set(0,0,-4);sun.target.updateMatrixWorld();lamp.intensity=0;
  drawProps();put('pad',0,.02,0,0,.62);put(S.hero,0,.2,0,.2+Math.sin(T*.5)*.12,1.35,T*1.5,.06,0,0,S.color,0,0,.2);
