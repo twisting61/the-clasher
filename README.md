@@ -8,7 +8,7 @@ You can play the game here: [PLAY](https://twisting61.github.io/the-clasher/)
 
 The game works with no internet connection.
 
-- **On a computer:** press **Download** on the first screen of the game to get it as one file, `The-Clasher.html`. Put it on your desktop and double-click it to play.
+- **On a computer:** press **Download game** on the first screen of the game to get it as one file, `The-Clasher.html`. Put it on your desktop and double-click it to play.
 - **From a web link (GitHub Pages):** open the link once while online. The game saves itself on the device and works offline after that. On a phone, use "Add to Home Screen" to get it as an app.
 
 ## Easy and Hard
