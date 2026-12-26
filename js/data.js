@@ -67,7 +67,7 @@ const FOES={
  king:{hp:9500,dmg:44,speed:5.6,r:3.6,ai:'boss',xp:50,mass:60}
 };
 const BIOMES={
- city:{a:'#6c6961',b:'#4d4b45',c:'#7f7869',sky:'#c2c8c4',top:'#647f94',sun:'#fff0d8',amb:'#7f8688',props:['ruin','ruin','car','rock']},
+ city:{a:'#6c6961',b:'#4d4b45',c:'#7f7869',sky:'#c2c8c4',top:'#647f94',sun:'#fff0d8',amb:'#7f8688',props:['tree','ruin','tree','car','rock'],town:1},
  forest:{a:'#4c5a33',b:'#364526',c:'#6e6440',sky:'#cdd9dc',top:'#4a7fb4',sun:'#fff0cf',amb:'#8a968a',props:['tree','tree','tree','rock']},
  desert:{a:'#94704d',b:'#785338',c:'#a6835e',sky:'#dfd0b6',top:'#6696c0',sun:'#fff0d0',amb:'#a09484',props:['mesa','cactus','rock','ribs']},
  ice:{a:'#8398a6',b:'#647b8c',c:'#9fb0ba',sky:'#a9bfcc',top:'#5b7ea6',sun:'#fff4e2',amb:'#8aa4c4',props:['spire','spire','pine','rock']},
@@ -79,7 +79,7 @@ const LEVELS=[
  {name:'Hold the beach',biome:'coast',type:'survive',goal:75,mix:{imp:10,spitter:3},pack:30,brief:'A navy ship is coming to help. The dead walk out of the sea. Stay alive until it lands.'},
  {name:'Burn the nests',biome:'forest',type:'portals',goal:3,mix:{imp:10,spitter:3,wing:2},pack:45,brief:'Three nests keep making zombies. Destroy them all.'},
  {name:'Save the reactor',biome:'city',type:'defend',goal:90,mix:{imp:10,spitter:2,bomber:3},pack:60,brief:'The reactor powers the shield over the last city. Guard it.'},
- {name:'Gorefang',biome:'desert',type:'boss',boss:['ogre'],bossName:'Gorefang the Butcher',tint:'#c8442e',mix:{imp:10,spitter:2},pack:85,brief:'The first giant. Step out of the red marks before he hits.'},
+ {name:'Gorefang',biome:'works',type:'boss',boss:['ogre'],bossName:'Gorefang the Butcher',tint:'#c8442e',mix:{imp:10,spitter:2},pack:85,brief:'The first giant hides in the factories. Step out of the red marks before he hits.'},
  {name:'Infected wolves',biome:'forest',type:'beasts',goal:40,mix:{wolf:10,imp:3},alpha:'wolf',alphaName:'The infected alpha',pack:130,brief:'The sickness got the wolves too. Beat the pack and its alpha, and one wolf is cured and joins you.',beast:'wolf'},
  {name:'Free the captives',biome:'coast',type:'rescue',goal:4,mix:{imp:10,brute:1.4,spitter:2},pack:170,brief:'Four cages of people on the shore, kept as food. Stand beside a cage to break it open.'},
  {name:'Night raid',biome:'city',type:'survive',goal:95,dark:1,mix:{imp:8,wing:5,bomber:2},pack:210,brief:'No light, no backup. Watch for their eyes.'},
@@ -97,11 +97,14 @@ const LEVELS=[
  {name:'The Zombie King',biome:'hell',type:'boss',boss:['king'],bossName:'Vorrakh, the Zombie King',tint:'#a8f03a',mix:{imp:8,brute:1.5,wing:3,bomber:2},pack:4000,brief:'Beat him and the earth is free.'}
 ];
 /* two places seen only in the opening film */
+/* the factory district */
+BIOMES.works={...BIOMES.city,a:'#66625a',b:'#48463f',c:'#77705f',sky:'#c6bfae',top:'#6f7f88',props:['tree','car','rock','ruin'],town:2};
+const PAINTS=['#d8dade','#1c1f24','#8c9298','#8a1f1c','#1f3f6a','#c9a227','#3a5a46','#5a3a2c'];
 /* the beach: open sea to the north */
 BIOMES.coast={a:'#94805d',b:'#7f6b4a',c:'#a5916c',sky:'#cfe0e6',top:'#3a80bc',sun:'#fff2da',amb:'#90a0a0',props:['palm','palm','rock','boat'],sea:1};
 /* where the sand meets the water, for each x */
 const shoreZ=x=>-29+3*Math.sin(x*.07)+1.5*Math.sin(x*.17+1),seaY=(x,z)=>{const d=shoreZ(x)-z;return d>0?-Math.min(6,d*.11):0};
-BIOMES.peace={a:'#6f7560',b:'#56604a',c:'#8a846e',sky:'#c9dbe6',top:'#3f78b8',sun:'#fff3d8',amb:'#8a9298',props:['tree','tree']};
+BIOMES.peace={town:1,a:'#6f7560',b:'#56604a',c:'#8a846e',sky:'#c9dbe6',top:'#3f78b8',sun:'#fff3d8',amb:'#8a9298',props:['tree','tree','tree']};
 BIOMES.fallen={a:'#4c4843',b:'#35322f',c:'#5c554c',sky:'#b0683c',top:'#33202a',sun:'#ffb27a',amb:'#6a5a5a',props:['ruin','ruin','car']};
 /* people waiting to be saved: groups and people per group, by level */
 const PEOPLE=n=>({groups:n<4?2:n<11?3:4,size:n<8?2:3});

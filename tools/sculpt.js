@@ -2,7 +2,7 @@
 const THREE=require('three');const{MeshoptSimplifier:MS}=require('meshoptimizer');
 MS.useExperimentalFeatures=true;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
-const MAT={skin:0,cloth:1,paint:2,steel:3,bone:4,fur:5,leather:6,stone:7,glow:8,hide:9,armor:10,glass:11,rift:12,rust:13,bark:14,ice:15,leaf:16,eye:17,camo:18,hair:19,human:20,dead:21,dirty:22};
+const MAT={skin:0,cloth:1,paint:2,steel:3,bone:4,fur:5,leather:6,stone:7,glow:8,hide:9,armor:10,glass:11,rift:12,rust:13,bark:14,ice:15,leaf:16,eye:17,camo:18,hair:19,human:20,dead:21,dirty:22,gloss:23};
 const TYPE={torso:0,leg:1,arm:2,swing:3,head:4,tail:5,held:6,wing:7,cloth:8,spin:9,wheel:10,rigid:11,rotor:13};
 /* ---- noise ---- */
 const hash=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647-1000003);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967295};

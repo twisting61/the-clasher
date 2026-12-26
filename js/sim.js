@@ -21,6 +21,9 @@ function startLevel(S,n){
  const rs=mul(n*977);
  for(let i=0;i<13;i++){const a=rs()*TAU,q=13+rs()*38,r=1.7+rs()*1.4;const x=Math.cos(a)*q,z=Math.sin(a)*q;
   if(G.obst.every(o=>hyp(o.x-x,o.z-z)>8))G.obst.push({x,z,r,s:rs(),a:rs()*TAU})}
+
+ // streets: parked cars, a bus and trees along the roads
+ if(BIOMES[d.biome].town){for(let i=0;i<22;i++){const al=i%2,s=rs()<.5?-1:1,t=(rs()*2-1)*46,x=al?t:s*6.3,z=al?s*6.3:t,tree=i%3===2,bus=i===4;if(Math.abs(t)<10||hyp(x,z)>50)continue;const q=tree?s*2.6:0,o={x:x+(al?0:q),z:z+(al?q:0),k:tree?'tree':bus?'bus':rs()<.55?'sedan':'suv',r:tree?.9:bus?2.6:1.75,sc:tree?1:1.12,s:rs(),a:(al?Math.PI/2:0)+(rs()<.5?Math.PI:0)+(rs()-.5)*.14,tint:PAINTS[rs()*PAINTS.length|0]};if(G.obst.every(p=>hyp(p.x-o.x,p.z-o.z)>p.r+o.r+2.2))G.obst.push(o)}}
  const clear=(x,z,q)=>{G.obst=G.obst.filter(o=>hyp(o.x-x,o.z-z)>q)};
  if(G.sea)G.obst=G.obst.filter(o=>o.z>shoreZ(o.x)+4);const ring=(c,q)=>[...Array(c)].map((_,i)=>{const a=i/c*TAU+.6;return[Math.sin(a)*q,Math.cos(a)*q]});
  if(d.type==='portals')ring(d.goal,34).forEach(([x,z])=>{clear(x,z,8);const hp=3000*G.fh*(1+n*.03);G.objs.push({k:'portal',foe:1,x,z,y:0,r:2.6,hp,max:hp,t:rnd(2)})});

@@ -39,6 +39,7 @@ Choose the mode on the Levels screen before any battle. The numbers for each mod
 | `js/models.js` | Opens the 3D models and animates them on the graphics card: walking, attacking, wings, capes |
 | `js/models-data.js` | The finished 3D models. Made by `tools/`, so don't edit it by hand |
 | `tools/people.js` | The human body: faces, hands, clothes and army gear |
+| `tools/town.js` | Cars, factories and street lights |
 | `tools/` | The sculpting code for every model. Only needed to change a model: run `npm install three@0.128.0 meshoptimizer@0.22` and then `node tools/build-models.js` |
 | `js/render.js` | Land, light, glow, smoke, camera and effects |
 | `js/story.js` | The opening film: scenes, camera moves and captions |
